@@ -2,3 +2,5 @@ node_modules
 dist
 *.local
 DEVELOPER_HANDOFF.md
+data/retrosheet/
+__pycache__/
