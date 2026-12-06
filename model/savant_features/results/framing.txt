@@ -1,0 +1,4 @@
+2025: 39,159 hitter-games, framing sd 0.68 called strikes per 100 called pitches; extra K per PA per unit +0.401 +/- 0.292; 1 sd catcher = +0.27pp K per PA
+   K per PA minus base, by catcher quintile (pp): [-0.17, -0.17, 0.05, 0.35, 0.65] | hit - Mbase (pp): [-0.76, -1.1, -2.94, -2.06, -2.34]
+2026: 38,545 hitter-games, framing sd 0.58 called strikes per 100 called pitches; extra K per PA per unit +0.026 +/- 0.346; 1 sd catcher = +0.02pp K per PA
+   K per PA minus base, by catcher quintile (pp): [0.01, -0.56, -0.41, -0.7, -0.16] | hit - Mbase (pp): [-0.55, 0.55, -0.56, 0.67, -1.17]
