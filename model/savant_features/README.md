@@ -67,3 +67,10 @@ Paths are the cloud copies (`/mnt/project-files/edge_hunt/cache/pa.parquet` for 
     python3 framing.py              # catcher framing, strikeouts only
 
 Outputs from the runs reported above are in `results/`.
+
+## In production (2026-12-06, PVD approved)
+
+`speed_term.py` and `patch_prod.py` were copied into the Mac's `rebuild-2026-12-05/`. Pipeline: after `make_frame.py`,
+run `speed_term.py` (writes `Mspd` = Mwk + sprint speed shift into `frame_true.parquet`); `fit_prod.py` now fits on
+`Mspd` (`BASE='Mspd'`, stored in `prod_model.pkl`, read by `export_board.py`). The 12-05 files are kept as `*.v1205`.
+Expected `fit_prod.py`: top500 47.6%, top1000 46.1%, 203 hitters, AUC .5531 (12-05: 47.0, 45.6, 196, .5534).
