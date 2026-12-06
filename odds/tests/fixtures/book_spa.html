@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Fixture Book</title></head>
+<body>
+<nav id="nav"><button onclick="go('baseball')">Baseball</button></nav>
+<main id="app"></main>
+<script>
+// Tiny JS-rendered "book": nothing is in the HTML until scripts run, like a React site.
+const DATA = {
+  total_bases: [
+    ["Aaron Judge", "NYY @ BOS", 1.5, "-125", "+100"],
+    ["Rafael Devers", "NYY @ BOS", 1.5, "+110", "-140"],
+    ["Juan Soto", "NYY @ BOS", 1.5, "EVEN", "-130"],
+    ["Ronald Acuña Jr.", "ATL @ PHI", 1.5, "+120", "-155"],
+  ],
+  hits: [
+    ["Aaron Judge", "NYY @ BOS", 0.5, "-250", "+190"],
+    ["Juan Soto", "NYY @ BOS", 0.5, "-275", "+205"],
+  ],
+};
+const PER_PAGE = 2;
+let market = "total_bases", pageNo = 0;
+function go(step) {
+  const nav = document.getElementById("nav");
+  if (step === "baseball") nav.innerHTML = '<button onclick="go(\'mlb\')">MLB</button>';
+  if (step === "mlb") nav.innerHTML = '<button onclick="go(\'props\')">Player Props</button>';
+  if (step === "props") setTimeout(renderProps, 150);  // simulate async fetch
+}
+function renderProps() {
+  const rows = DATA[market].slice(pageNo * PER_PAGE, (pageNo + 1) * PER_PAGE);
+  const more = (pageNo + 1) * PER_PAGE < DATA[market].length;
+  document.getElementById("app").innerHTML =
+    '<div class="tabs"><a onclick="tab(\'total_bases\')">Total Bases</a> <a onclick="tab(\'hits\')">Hits</a></div>' +
+    rows.map(r => `<div class="prop-row"><span class="player-name">${r[0]}</span>
+      <span class="matchup">${r[1]}</span><span class="line">O/U ${r[2]}</span>
+      <button class="odds-over">O ${r[2]} ${r[3]}</button><button class="odds-under">U ${r[2]} ${r[4]}</button></div>`).join("") +
+    (more ? '<a class="next" onclick="nextPage()">Next</a>' : '');
+}
+function tab(m) { market = m; pageNo = 0; setTimeout(renderProps, 100); }
+function nextPage() { pageNo += 1; setTimeout(renderProps, 100); }
+</script>
+</body></html>

@@ -2,3 +2,7 @@ node_modules
 dist
 *.local
 DEVELOPER_HANDOFF.md
+# odds collection: never commit outputs or credentials
+odds/output/
+.env
+__pycache__/
