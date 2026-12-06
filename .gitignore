@@ -4,5 +4,6 @@ dist
 DEVELOPER_HANDOFF.md
 # odds collection: never commit outputs or credentials
 odds/output/
+odds/history/
 .env
 __pycache__/

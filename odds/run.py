@@ -3,6 +3,7 @@
 Examples
   python -m odds.run --source api                      # total bases via The Odds API
   python -m odds.run --source api --props total_bases hits home_runs rbis
+  python -m odds.run --source propline                 # total bases via PropLine
   python -m odds.run --source scrape --books my_book   # config.py books
   python -m odds.run --source all
 """
@@ -30,7 +31,7 @@ def to_frame(rows: list[PropOdds]) -> pd.DataFrame:
         return df
     # Merge one-sided rows (separate Over and Under rows) into one record per book/player/prop/line.
     df["_key"] = df["player_name"].map(normalize_player_key)
-    keys = ["source_book", "_key", "prop_type", "line"]
+    keys = ["source_book", "_key", "prop_type", "line", "line_type"]
     rest = [c for c in COLUMNS if c not in keys]
     df = df.groupby(keys, as_index=False, sort=False, dropna=False).agg({c: "first" for c in rest})
     df = df.sort_values(["_key", "prop_type", "line", "source_book"]).drop(columns="_key")
@@ -52,10 +53,10 @@ def write_outputs(df: pd.DataFrame, out_dir: str, stem: str) -> tuple[str, str]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--source", choices=["api", "scrape", "all"], default="api")
+    ap.add_argument("--source", choices=["api", "propline", "scrape", "all"], default="api")
     ap.add_argument("--props", nargs="+", default=["total_bases"], choices=PROP_TYPES)
     ap.add_argument("--books", nargs="*", help="config.py book names (default: all enabled)")
-    ap.add_argument("--bookmakers", help="Odds API bookmaker keys, comma separated")
+    ap.add_argument("--bookmakers", help="Odds API / PropLine bookmaker keys, comma separated")
     ap.add_argument("--max-events", type=int, help="Odds API: limit events to save credits")
     ap.add_argument("--out-dir", default=config.OUTPUT_DIR)
     ap.add_argument("-v", "--verbose", action="store_true")
@@ -75,6 +76,15 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:
             status["the_odds_api"] = f"error: {exc}"
             log.error("the_odds_api failed: %s", exc)
+    if args.source in ("propline", "all"):
+        from .propline import fetch_props as propline_fetch
+        try:
+            got = propline_fetch(args.props, bookmakers=args.bookmakers)
+            rows += got
+            status["propline"] = f"ok: {len(got)} rows"
+        except Exception as exc:
+            status["propline"] = f"error: {exc}"
+            log.error("propline failed: %s", exc)
     if args.source in ("scrape", "all"):
         from .browser_scraper import run_books
         books = config.enabled_books(args.books)
