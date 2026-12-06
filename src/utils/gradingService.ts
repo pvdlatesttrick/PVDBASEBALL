@@ -12,7 +12,7 @@ const ABBR_NORMALIZE: Record<string, string> = {
   TBR: 'TB',
 }
 
-function normAbbr(a: string): string {
+export function normAbbr(a: string): string {
   const u = a.toUpperCase()
   return ABBR_NORMALIZE[u] ?? u
 }
