@@ -13,6 +13,9 @@ export type MLBGame = {
   awayStarter: string
   homeStarter: string
   awayStarterHand: 'L' | 'R' | 'S'
+  /** MLB person id of the probable starter, when announced. */
+  awayStarterId?: number | null
+  homeStarterId?: number | null
   homeStarterHand: 'L' | 'R' | 'S'
   venue: string
   awayLineup: LineupSlot[]

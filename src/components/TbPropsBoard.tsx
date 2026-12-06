@@ -90,13 +90,21 @@ export function TbPropsBoard() {
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={10} className="py-3 text-zinc-500">
-                    {todays.length === 0 ? 'No lines pulled today yet.' : 'No hitter clears the edge bar today.'}
+                    {todays.length === 0 ? 'No lines pulled today yet.' : 'The model is not above the market on any hitter today.'}
                   </td>
                 </tr>
               )}
               {rows.map((p) => (
                 <tr key={p.id} className="border-t border-zinc-200 dark:border-zinc-800">
-                  <td className="py-1 pr-3 font-medium">{p.playerName}</td>
+                  <td className="py-1 pr-3 font-medium" title={p.notes?.join('\n')}>
+                    {p.playerName}
+                    {p.opposingStarter && (
+                      <div className="text-xs font-normal text-zinc-500">
+                        vs {p.opposingStarter}
+                        {p.starterHand ? ` (${p.starterHand}HP)` : ''}
+                      </div>
+                    )}
+                  </td>
                   <td className="pr-3">
                     {p.awayTeam} @ {p.homeTeam}
                   </td>

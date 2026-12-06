@@ -14,10 +14,13 @@ export type HitterRecord = {
   team: string
   current: HittingCounts | null
   prior: HittingCounts | null
+  vsL: { current: HittingCounts | null; prior: HittingCounts | null }
+  vsR: { current: HittingCounts | null; prior: HittingCounts | null }
 }
 
 type StatJson = {
   plateAppearances?: number
+  battersFaced?: number
   hits?: number
   doubles?: number
   triples?: number
@@ -39,9 +42,10 @@ async function teamIds(): Promise<Map<string, number>> {
 }
 
 function toCounts(s: StatJson | undefined): HittingCounts | null {
-  if (!s || !s.plateAppearances) return null
+  const pa = s?.plateAppearances ?? s?.battersFaced
+  if (!s || !pa) return null
   return {
-    pa: s.plateAppearances,
+    pa,
     hits: s.hits ?? 0,
     doubles: s.doubles ?? 0,
     triples: s.triples ?? 0,
@@ -49,11 +53,15 @@ function toCounts(s: StatJson | undefined): HittingCounts | null {
   }
 }
 
-async function seasonHitting(ids: number[], season: number): Promise<Map<number, HittingCounts>> {
+async function seasonStats(
+  ids: number[],
+  season: number,
+  group: 'hitting' | 'pitching'
+): Promise<Map<number, HittingCounts>> {
   const out = new Map<number, HittingCounts>()
   for (let i = 0; i < ids.length; i += 50) {
     const chunk = ids.slice(i, i + 50)
-    const url = `${BASE}/people?personIds=${chunk.join(',')}&hydrate=stats(group=[hitting],type=[season],season=${season})`
+    const url = `${BASE}/people?personIds=${chunk.join(',')}&hydrate=stats(group=[${group}],type=[season],season=${season})`
     const res = await fetch(url)
     if (!res.ok) continue
     const j = (await res.json()) as {
@@ -71,6 +79,42 @@ async function seasonHitting(ids: number[], season: number): Promise<Map<number,
     }
   }
   return out
+}
+
+type Splits = Map<number, { vl: HittingCounts | null; vr: HittingCounts | null }>
+
+/** Hitters' season stats vs left- and right-handed pitchers. */
+async function seasonPlatoonSplits(ids: number[], season: number): Promise<Splits> {
+  const out: Splits = new Map()
+  for (let i = 0; i < ids.length; i += 50) {
+    const chunk = ids.slice(i, i + 50)
+    const url = `${BASE}/people?personIds=${chunk.join(',')}&hydrate=stats(group=[hitting],type=[statSplits],sitCodes=[vl,vr],season=${season})`
+    const res = await fetch(url)
+    if (!res.ok) continue
+    const j = (await res.json()) as {
+      people?: { id: number; stats?: { splits?: { split?: { code?: string }; stat?: StatJson }[] }[] }[]
+    }
+    for (const p of j.people ?? []) {
+      const row = { vl: null as HittingCounts | null, vr: null as HittingCounts | null }
+      for (const s of p.stats?.[0]?.splits ?? []) {
+        if (s.split?.code === 'vl') row.vl = toCounts(s.stat)
+        if (s.split?.code === 'vr') row.vr = toCounts(s.stat)
+      }
+      out.set(p.id, row)
+    }
+  }
+  return out
+}
+
+export type PitcherRecord = { id: number; current: HittingCounts | null; prior: HittingCounts | null }
+
+/** A starter's allowed hits by type, this season and last (pa = batters faced). */
+export async function fetchPitcherAllowed(id: number, season: number): Promise<PitcherRecord> {
+  const [cur, prev] = await Promise.all([
+    seasonStats([id], season, 'pitching'),
+    seasonStats([id], season - 1, 'pitching'),
+  ])
+  return { id, current: cur.get(id) ?? null, prior: prev.get(id) ?? null }
 }
 
 /** Hitters on both teams' active rosters, keyed by normalized name. */
@@ -95,13 +139,20 @@ export async function fetchHittersForGame(
     }
   }
   const pid = people.map((p) => p.id)
-  const [cur, prev] = await Promise.all([seasonHitting(pid, season), seasonHitting(pid, season - 1)])
+  const [cur, prev, splitCur, splitPrev] = await Promise.all([
+    seasonStats(pid, season, 'hitting'),
+    seasonStats(pid, season - 1, 'hitting'),
+    seasonPlatoonSplits(pid, season).catch(() => new Map() as Splits),
+    seasonPlatoonSplits(pid, season - 1).catch(() => new Map() as Splits),
+  ])
   const out = new Map<string, HitterRecord>()
   for (const p of people) {
     out.set(normalizePlayerName(p.name), {
       ...p,
       current: cur.get(p.id) ?? null,
       prior: prev.get(p.id) ?? null,
+      vsL: { current: splitCur.get(p.id)?.vl ?? null, prior: splitPrev.get(p.id)?.vl ?? null },
+      vsR: { current: splitCur.get(p.id)?.vr ?? null, prior: splitPrev.get(p.id)?.vr ?? null },
     })
   }
   return out

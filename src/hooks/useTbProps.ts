@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getOddsApiKey } from '@/config/env'
 import { fetchEventPlayerProps, fetchMlbEventList } from '@/services/oddsApi'
 import { fetchMlbGamesForDate, todayYmdET } from '@/services/mlbSchedule'
-import { fetchHittersForGame, type HitterRecord } from '@/services/hitterStats'
+import { fetchHittersForGame, fetchPitcherAllowed, type HitterRecord, type PitcherRecord } from '@/services/hitterStats'
 import { getParkFactorForVenue } from '@/utils/runProjection'
-import { americanToDecimal, normalizePlayerName, parseTotalBasesEvent } from '@/utils/tbOdds'
+import { americanToDecimal, americanToImplied, normalizePlayerName, parseTotalBasesEvent } from '@/utils/tbOdds'
 import { decideCall, modelTotalBasesOver } from '@/utils/tbModel'
 import { computeTbRecord, gradeTbPicks } from '@/utils/tbGrading'
 import { fetchScheduleForDate, normAbbr } from '@/utils/gradingService'
@@ -106,6 +106,28 @@ export function useTbProps() {
         }
         const park = game ? getParkFactorForVenue(game.venue) : 1
 
+        // Opposing starters: the home starter faces away hitters and vice versa.
+        const starters = new Map<string, PitcherRecord | null>()
+        for (const side of ['away', 'home'] as const) {
+          const sid = side === 'away' ? game?.awayStarterId : game?.homeStarterId
+          let rec: PitcherRecord | null = null
+          if (sid) rec = await fetchPitcherAllowed(sid, season).catch(() => null)
+          starters.set(side, rec)
+        }
+        const starterFor = (team: string | null) => {
+          if (!game || !team) return null
+          const facingHome = normAbbr(team) === normAbbr(game.awayTeam)
+          const name = facingHome ? game.homeStarter : game.awayStarter
+          const handRaw = facingHome ? game.homeStarterHand : game.awayStarterHand
+          const id = facingHome ? game.homeStarterId : game.awayStarterId
+          return {
+            name: name === 'TBD' ? null : name,
+            // Hand defaults to R in the schedule service when unknown, so only trust it with an id.
+            hand: id && (handRaw === 'L' || handRaw === 'R') ? handRaw : null,
+            stats: starters.get(facingHome ? 'home' : 'away') ?? null,
+          }
+        }
+
         for (const m of markets) {
           if (!m.bestOver) continue
           const key = normalizePlayerName(m.playerName)
@@ -114,13 +136,23 @@ export function useTbProps() {
           if (prev && prev.result !== 'PENDING') continue
           const h = hitters.get(key)
           const order = battingOrderFor(game, m.playerName)
+          const sp = starterFor(h?.team ?? null)
+          const split = sp?.hand === 'L' ? h?.vsL : sp?.hand === 'R' ? h?.vsR : undefined
           const model = modelTotalBasesOver({
             current: h?.current ?? null,
             prior: h?.prior ?? null,
+            vsHandCurrent: split?.current ?? null,
+            vsHandPrior: split?.prior ?? null,
+            starterCurrent: sp?.stats?.current ?? null,
+            starterPrior: sp?.stats?.prior ?? null,
+            starterName: sp?.name ?? null,
+            starterHand: sp?.hand ?? null,
             battingOrder: order,
             parkFactor: park,
           })
           const ev2 = model.probOver * americanToDecimal(m.bestOver.price) - 1
+          // Market probability: no-vig when books post both sides, else the best Over's implied prob.
+          const marketProb = m.fairOverProb ?? americanToImplied(m.bestOver.price)
           existing.set(id, {
             id,
             date,
@@ -137,10 +169,13 @@ export function useTbProps() {
             overBook: m.bestOver.bookKey,
             fairOverProb: m.fairOverProb,
             modelProb: model.probOver,
-            edge: m.fairOverProb != null ? model.probOver - m.fairOverProb : null,
+            edge: model.probOver - marketProb,
             ev: ev2,
+            opposingStarter: sp?.name ?? null,
+            starterHand: sp?.hand ?? null,
+            notes: model.notes,
             // No stats found → never bet it.
-            call: h ? decideCall(model.probOver, m.fairOverProb, ev2) : 'PASS',
+            call: h ? decideCall(model.probOver, marketProb) : 'PASS',
             actualTotalBases: null,
             result: 'PENDING',
             gradedAt: null,

@@ -51,8 +51,12 @@ export type TbPick = {
   modelProb: number
   /** modelProb − fairOverProb (percentage points as a fraction). */
   edge: number | null
-  /** Expected profit per 1 unit staked at `overPrice`. */
+  /** Expected profit per 1 unit staked at `overPrice` (shown, not used to pick). */
   ev: number
+  opposingStarter?: string | null
+  starterHand?: 'L' | 'R' | null
+  /** Short reasons from the model (platoon, starter, park, lineup). */
+  notes?: string[]
   call: 'OVER' | 'PASS'
   actualTotalBases: number | null
   result: 'WIN' | 'LOSS' | 'PUSH' | 'VOID' | 'PENDING'

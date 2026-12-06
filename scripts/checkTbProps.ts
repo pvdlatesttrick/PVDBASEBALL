@@ -3,7 +3,7 @@
  * Run: npm run check-tb
  */
 import assert from 'node:assert/strict'
-import { modelTotalBasesOver } from '../src/utils/tbModel'
+import { decideCall, modelTotalBasesOver, oddsRatio } from '../src/utils/tbModel'
 import { parseTotalBasesEvent } from '../src/utils/tbOdds'
 import { gradeTbResult, totalBasesFromBoxscore, computeTbRecord } from '../src/utils/tbGrading'
 import type { TbPick } from '../src/types/tbProps'
@@ -23,6 +23,48 @@ const weak = modelTotalBasesOver({
 console.log('P(TB>=2) avg / slugger / weak:', [avg, slugger, weak].map((m) => m.probOver.toFixed(3)).join(' / '))
 assert.ok(avg.probOver > 0.3 && avg.probOver < 0.45, 'league-average hitter should land ~35–40%')
 assert.ok(slugger.probOver > avg.probOver && avg.probOver > weak.probOver)
+
+// Elite slugger, roughly a 2024 Aaron Judge line (704 PA, 180 H, 36 2B, 1 3B, 58 HR) batting 2nd.
+const elite = modelTotalBasesOver({
+  current: { pa: 704, hits: 180, doubles: 36, triples: 1, hr: 58 },
+  prior: { pa: 458, hits: 98, doubles: 17, triples: 0, hr: 37 },
+  battingOrder: 2,
+})
+console.log('Elite slugger P(TB>=2):', elite.probOver.toFixed(3))
+assert.ok(elite.probOver > 0.5, 'elite slugger should be above 50%')
+
+// 1b. Pitcher matchup: odds ratio is neutral for a league-average pitcher.
+assert.ok(Math.abs(oddsRatio(0.05, 0.03, 0.03) - 0.05) < 1e-12)
+const league = { pa: 0, hits: 0, doubles: 0, triples: 0, hr: 0 }
+const ace = modelTotalBasesOver({
+  current: null, prior: null, battingOrder: 5, starterHand: 'R',
+  starterCurrent: { pa: 750, hits: 120, doubles: 22, triples: 2, hr: 12 }, // stingy
+})
+const batting = modelTotalBasesOver({
+  current: null, prior: null, battingOrder: 5, starterHand: 'R',
+  starterCurrent: { pa: 700, hits: 190, doubles: 40, triples: 4, hr: 32 }, // hittable
+})
+const neutral = modelTotalBasesOver({ current: league, prior: null, battingOrder: 5, starterHand: 'R' })
+console.log('vs ace / neutral / hittable:', [ace, neutral, batting].map((m) => m.probOver.toFixed(3)).join(' / '))
+assert.ok(ace.probOver < neutral.probOver && neutral.probOver < batting.probOver)
+assert.ok(Math.abs(neutral.probOver - avg.probOver) < 1e-9, 'average starter changes nothing')
+
+// 1c. Platoon: a hitter who crushes lefties gets a bump vs a LHP only.
+const platoonGuy = {
+  current: { pa: 600, hits: 150, doubles: 30, triples: 2, hr: 25 },
+  prior: null,
+  vsHandCurrent: { pa: 180, hits: 58, doubles: 13, triples: 1, hr: 12 },
+  battingOrder: 4,
+}
+const vsLhp = modelTotalBasesOver({ ...platoonGuy, starterHand: 'L' })
+const noHand = modelTotalBasesOver({ ...platoonGuy, vsHandCurrent: null })
+console.log('platoon bat vs LHP / no matchup:', vsLhp.probOver.toFixed(3), noHand.probOver.toFixed(3))
+assert.ok(vsLhp.probOver > noHand.probOver)
+
+// 1d. Pick rule: Over whenever the model is above the market.
+assert.equal(decideCall(0.42, 0.40), 'OVER')
+assert.equal(decideCall(0.39, 0.40), 'PASS')
+assert.equal(decideCall(0.6, null), 'PASS')
 
 // 2. Odds parsing + devig.
 const markets = parseTotalBasesEvent({
