@@ -1,0 +1,6 @@
+# python model/spray_park/ball_level_check.py <work> 5x5 / 7x7   (log loss, lower is better). 5x5 rows rerun with Camden split by era; 7x7 rows from before.
+5x5 2025-07-01 neutral=0.42046 zone only=0.42048 zone+park=0.42006 zone+park+parkzone10=0.41820 zone+park+parkzone20=0.41842 zone+park+parkzone50=0.41892 zone+park+parkzone100=0.41929
+5x5 2026-07-01 neutral=0.41522 zone only=0.41520 zone+park=0.41473 zone+park+parkzone10=0.41270 zone+park+parkzone20=0.41284 zone+park+parkzone50=0.41332 zone+park+parkzone100=0.41375
+7x7 2025-07-01 neutral=0.42046 zone only=0.42039 zone+park=0.41997 zone+park+parkzone10=0.41831 zone+park+parkzone20=0.41860 zone+park+parkzone50=0.41909 zone+park+parkzone100=0.41939
+7x7 2026-07-01 neutral=0.41522 zone only=0.41489 zone+park=0.41444 zone+park+parkzone10=0.41260 zone+park+parkzone20=0.41286 zone+park+parkzone50=0.41340 zone+park+parkzone100=0.41377
+# earlier probe, park x zone penalty 100, splits 2025-05 and 2026-05 also improved: 0.41937->0.41857, 0.41629->0.41478

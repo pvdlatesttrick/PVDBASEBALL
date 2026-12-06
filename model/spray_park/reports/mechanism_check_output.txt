@@ -1,0 +1,16 @@
+P(2+ base | BIP): n=85,981 hitter-games | park term 0.83 (se 0.11) | spray x park term -0.19 (se 0.46)
+     x_mean  actual  park_pred
+dec                           
+0    -0.017   1.004      0.997
+1    -0.005   0.999      1.001
+2     0.000   1.004      0.998
+3     0.006   0.987      1.001
+4     0.018   1.006      1.005
+P(1 base | BIP): n=86,232 hitter-games | park term 0.56 (se 0.15) | spray x park term 0.30 (se 0.48)
+     x_mean  actual  park_pred
+dec                           
+0    -0.010   0.986      1.002
+1    -0.003   1.017      0.999
+2     0.000   1.002      0.999
+3     0.003   0.993      0.999
+4     0.010   1.003      1.003
