@@ -1,0 +1,67 @@
+2025 rows without a spray row (filled with 1.0): 3.36%
+
+== 2025 full season (Apr-Sep): 38,827 hitter-games, 202 days, base rate 37.3%
+  ranker                     AUC   top500  top1000  hitters | top500 halves
+  base                   0.5550    50.6%    47.5%      115 | 49.6% / 45.4%
+  base x park            0.5577    52.0%    48.5%      134 | 48.4% / 48.6%
+  base x spray           0.5576    52.6%    48.3%      141 | 48.8% / 47.6%
+  base x spray 2B+ only  0.5576    52.8%    49.0%      139 | 49.6% / 48.4%
+  top-500  base x park          over base                 +1.47pp  95% [-1.81, +4.80]  P(>0) 80%
+  top-1000 base x park          over base                 +0.98pp  95% [-1.10, +3.20]  P(>0) 77%
+  top-500  base x spray         over base x park          +0.58pp  95% [-0.80, +2.20]  P(>0) 71%
+  top-1000 base x spray         over base x park          -0.04pp  95% [-1.10, +0.90]  P(>0) 44%
+
+== 2025 Jul-Sep: 19,384 hitter-games, 111 days, base rate 37.6%
+  ranker                     AUC   top500  top1000  hitters | top500 halves
+  base                   0.5548    45.6%    45.4%      134 | 47.6% / 41.6%
+  base x park            0.5566    47.6%    46.6%      152 | 51.6% / 41.8%
+  base x spray           0.5566    46.8%    46.5%      154 | 50.4% / 41.8%
+  base x spray 2B+ only  0.5565    47.4%    46.4%      153 | 50.2% / 42.0%
+  top-500  base x spray         over base x park          -0.92pp  95% [-2.40, +0.60]  P(>0) 8%
+  top-1000 base x spray         over base x park          -0.23pp  95% [-1.20, +0.70]  P(>0) 27%
+
+2026 rows without a spray row (filled with 1.0): 4.56%
+
+== 2026 full season (unfitted): 38,125 hitter-games, 217 days, base rate 36.8%
+  ranker                     AUC   top500  top1000  hitters | top500 halves
+  base                   0.5486    44.4%    43.7%      141 | 44.2% / 43.6%
+  base x pkf             0.5509    47.6%    44.8%      164 | 45.2% / 44.6%
+  base x park            0.5531    48.0%    45.1%      166 | 46.2% / 45.8%
+  base x spray           0.5531    48.4%    45.7%      169 | 46.2% / 45.4%
+  top-500  base x park          over base x pkf           +0.44pp  95% [-2.00, +3.00]  P(>0) 60%
+  top-1000 base x park          over base x pkf           +0.73pp  95% [-1.00, +2.50]  P(>0) 76%
+  top-500  base x spray         over base x park          +0.45pp  95% [-1.20, +2.20]  P(>0) 66%
+  top-1000 base x spray         over base x park          +0.48pp  95% [-0.80, +1.80]  P(>0) 72%
+  fit PROD (Mwk+pkf+dens+p4p30)    c=-0.293 lmw=0.742 lpk=1.587 ldn=2.848 p4p30=0.191
+  fit PROD + spray term            c=-0.294 lmw=0.741 lpk=1.592 ldn=2.851 p4p30=0.192 x2=-0.819
+  fit Mwk x park, no pkf           c=-0.240 lgp=0.811 ldn=2.904 p4p30=0.165
+  fit Mwk x spray, no pkf          c=-0.241 lsp=0.810 ldn=2.900 p4p30=0.164
+  fit Mwk x park + pkf             c=-0.270 lgp=0.773 lpk=0.869 ldn=2.858 p4p30=0.180
+  fit Mwk x spray + pkf            c=-0.271 lsp=0.772 lpk=0.869 ldn=2.855 p4p30=0.180
+
+== 2026 holdout Jul-Oct: 17,587 hitter-games, 109 days, base rate 36.8%
+  ranker                     AUC   top500  top1000  hitters | top500 halves
+  base                   0.5450    43.6%    44.9%      155 | 45.0% / 43.6%
+  base x pkf             0.5471    44.6%    44.1%      169 | 47.8% / 45.2%
+  base x park            0.5497    45.8%    45.9%      188 | 47.0% / 43.2%
+  base x spray           0.5499    45.4%    45.4%      189 | 47.4% / 43.8%
+  PROD (Mwk+pkf+dens+p4p30) 0.5534    47.0%    45.6%      196 | 45.4% / 45.0%
+  PROD + spray term      0.5531    47.2%    45.5%      195 | 45.4% / 44.0%
+  Mwk x park, no pkf     0.5551    46.0%    45.8%      191 | 45.2% / 43.4%
+  Mwk x spray, no pkf    0.5553    45.4%    46.1%      193 | 46.2% / 43.8%
+  Mwk x park + pkf       0.5556    46.8%    47.0%      203 | 47.0% / 46.0%
+  Mwk x spray + pkf      0.5557    47.0%    47.2%      205 | 47.2% / 45.8%
+  top-500  base x park          over base x pkf           +0.65pp  95% [-2.60, +3.60]  P(>0) 64%
+  top-1000 base x park          over base x pkf           +0.59pp  95% [-1.41, +2.40]  P(>0) 73%
+  top-500  base x spray         over base x park          -0.11pp  95% [-2.00, +2.00]  P(>0) 39%
+  top-1000 base x spray         over base x park          +0.29pp  95% [-0.90, +1.40]  P(>0) 65%
+  top-500  Mwk x park + pkf     over PROD (Mwk+pkf+dens+p4p30) -0.23pp  95% [-3.00, +2.60]  P(>0) 38%
+  top-1000 Mwk x park + pkf     over PROD (Mwk+pkf+dens+p4p30) +0.86pp  95% [-0.80, +2.40]  P(>0) 84%
+  top-500  Mwk x spray + pkf    over Mwk x park + pkf     +0.00pp  95% [-1.60, +1.40]  P(>0) 46%
+  top-1000 Mwk x spray + pkf    over Mwk x park + pkf     +0.28pp  95% [-0.90, +1.50]  P(>0) 64%
+  top-500  PROD + spray term    over PROD (Mwk+pkf+dens+p4p30) -0.03pp  95% [-1.40, +1.40]  P(>0) 42%
+  top-1000 PROD + spray term    over PROD (Mwk+pkf+dens+p4p30) -0.06pp  95% [-1.00, +0.90]  P(>0) 41%
+  top-500  Mwk x spray, no pkf  over PROD (Mwk+pkf+dens+p4p30) -1.49pp  95% [-4.60, +1.60]  P(>0) 13%
+  top-1000 Mwk x spray, no pkf  over PROD (Mwk+pkf+dens+p4p30) +0.45pp  95% [-1.50, +2.60]  P(>0) 65%
+  top-500  Mwk x spray, no pkf  over Mwk x park, no pkf   -0.29pp  95% [-2.00, +1.40]  P(>0) 30%
+  top-1000 Mwk x spray, no pkf  over Mwk x park, no pkf   +0.16pp  95% [-1.00, +1.20]  P(>0) 58%
