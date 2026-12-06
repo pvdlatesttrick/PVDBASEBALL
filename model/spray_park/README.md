@@ -66,6 +66,18 @@ Hitter-game level (top-N hit rate on P(TB>=2), day-clustered bootstrap):
   production logistic, 2026 holdout top-1000 47.0% vs 45.6% (+0.86pp, 95% −0.8 to +2.4, P(>0) 84%); top-500 −0.2pp.
   Not significant, and that's a look at the worn holdout, so treat it as a candidate to confirm on 2023.
 
+## Follow-up (12-06): player-level and 2023
+
+* **Sparse player-level edges** (`sparse_check.py`): applying the spray edge only where it's big (|edge| >= 2/3/5%)
+  or stable across months changes top-1000 by -0.15 to +0.2pp in 2025 and 2026. Where the edge says +3% or more,
+  hitters actually got 1.03x the plain park expectation (95% 0.96-1.10); at +5%, 0.91x. A shrunk empirical
+  hitter x park record: 2026 top-1000 +1.4pp but 2025 top-500 -1.8pp. Not adopted.
+* **2023, scored from scratch** (`evaluate_season.py`, base built from 2022 only): one number per park (Statcast,
+  this machinery) over no park +2.6pp top-1000 (95% +0.3 to +4.8). Park x zone over one number +0.25pp
+  (-0.6 to +1.3). Hitter spray over zone -0.5pp. 2025 gave the same pattern: +0.7, +0.26, -0.04.
+  So the replicated win is a Statcast park factor in the base; zones add a small, consistent but unproven
+  +0.25pp; the hitter-specific layer adds nothing.
+
 ## Guesses and caveats
 
 * Zones (5x5), penalties (park 100, zone 15) and half-life were picked on ball-level log loss through mid-2025/26,
