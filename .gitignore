@@ -2,3 +2,8 @@ node_modules
 dist
 *.local
 DEVELOPER_HANDOFF.md
+
+# Local secrets (copy .env.example to .env)
+.env
+.env.*
+!.env.example
