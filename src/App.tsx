@@ -11,11 +11,12 @@ import { NewsProvider, useNews } from '@/context/NewsContext'
 import { OddsProvider } from '@/context/OddsContext'
 import { PredictionProvider } from '@/context/PredictionContext'
 import { AIScoreboard } from '@/components/AIScoreboard'
+import { TbPropsBoard } from '@/components/TbPropsBoard'
 import { OddsMonitor } from '@/components/OddsMonitor'
 import { NewsMailbox } from '@/components/NewsMailbox'
 import { NewsPanel } from '@/components/NewsPanel'
 
-type View = 'draft' | 'consensus' | 'matchup' | 'aiScoreboard'
+type View = 'draft' | 'consensus' | 'matchup' | 'aiScoreboard' | 'tbProps'
 
 function AppShell() {
   const { unreadCount } = useNews()
@@ -160,6 +161,17 @@ function AppShell() {
             >
               AI Scoreboard
             </button>
+            <button
+              type="button"
+              onClick={() => setView('tbProps')}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+                view === 'tbProps'
+                  ? 'bg-blue-600 text-white dark:bg-blue-600'
+                  : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+              }`}
+            >
+              TB 1.5 props
+            </button>
           </div>
           <div className="flex items-center gap-2">
             <NewsMailbox unreadCount={unreadCount} onClick={() => setNewsOpen((o) => !o)} />
@@ -192,6 +204,8 @@ function AppShell() {
           <MatchupAnalyzer />
         ) : view === 'aiScoreboard' ? (
           <AIScoreboard />
+        ) : view === 'tbProps' ? (
+          <TbPropsBoard />
         ) : view === 'draft' ? (
           <BigBoard
             playersById={playersById}

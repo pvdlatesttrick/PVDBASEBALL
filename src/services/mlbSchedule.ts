@@ -157,6 +157,8 @@ export async function fetchMlbGamesForDate(date: string): Promise<MLBGame[]> {
       awayStarter: awayName,
       homeStarter: homeName,
       awayStarterHand: awayHand,
+      awayStarterId: ap?.id ?? null,
+      homeStarterId: hp?.id ?? null,
       homeStarterHand: homeHand,
       venue: g.venue?.name ?? 'TBD',
       awayLineup: awayLineup.length ? awayLineup : placeholderLineup('Away'),
