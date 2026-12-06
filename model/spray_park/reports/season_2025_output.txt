@@ -1,0 +1,27 @@
+2025 rows without a spray row (filled with 1.0): 3.36%
+
+== 2025 full season: 38,827 hitter-games, 202 days, base rate 37.3%
+  ranker                     AUC   top500  top1000  hitters | top500 halves
+  base                   0.5550    50.6%    47.5%      115 | 49.6% / 45.4%
+  base x park            0.5575    51.6%    47.9%      134 | 48.2% / 48.0%
+  base x zone park       0.5577    52.0%    48.5%      134 | 48.4% / 48.6%
+  base x spray           0.5576    52.6%    48.3%      141 | 48.8% / 47.6%
+  top-500  base x park          over base                 +1.25pp  95% [-1.41, +4.40]  P(>0) 76%
+  top-1000 base x park          over base                 +0.72pp  95% [-1.50, +2.90]  P(>0) 71%
+  top-500  base x zone park     over base x park          +0.22pp  95% [-1.20, +1.60]  P(>0) 58%
+  top-1000 base x zone park     over base x park          +0.26pp  95% [-0.80, +1.30]  P(>0) 67%
+  top-500  base x spray         over base x zone park     +0.58pp  95% [-0.80, +2.20]  P(>0) 71%
+  top-1000 base x spray         over base x zone park     -0.04pp  95% [-1.10, +0.90]  P(>0) 44%
+
+== 2025 Jul-Sep: 19,384 hitter-games, 111 days, base rate 37.6%
+  ranker                     AUC   top500  top1000  hitters | top500 halves
+  base                   0.5548    45.6%    45.4%      134 | 47.6% / 41.6%
+  base x park            0.5565    47.6%    46.6%      148 | 51.0% / 41.6%
+  base x zone park       0.5566    47.6%    46.6%      152 | 51.6% / 41.8%
+  base x spray           0.5566    46.8%    46.5%      154 | 50.4% / 41.8%
+  top-500  base x park          over base                 +2.13pp  95% [-1.20, +4.80]  P(>0) 90%
+  top-1000 base x park          over base                 +1.03pp  95% [-1.10, +3.20]  P(>0) 82%
+  top-500  base x zone park     over base x park          +0.15pp  95% [-1.20, +1.40]  P(>0) 50%
+  top-1000 base x zone park     over base x park          +0.24pp  95% [-0.70, +1.10]  P(>0) 65%
+  top-500  base x spray         over base x zone park     -0.92pp  95% [-2.40, +0.60]  P(>0) 8%
+  top-1000 base x spray         over base x zone park     -0.23pp  95% [-1.20, +0.70]  P(>0) 27%

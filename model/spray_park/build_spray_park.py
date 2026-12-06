@@ -1,6 +1,7 @@
 """Step 2: hitter spray chart x park adjustment, walk-forward by month, prior days only.
 
-Usage: python model/spray_park/build_spray_park.py <work_dir> [zone_scheme]
+Usage: python model/spray_park/build_spray_park.py <work_dir> [zone_scheme] [first_month last_month]
+  default months 2025-03 2026-10; e.g. `5x5 2023-03 2023-10` for 2023 (needs 2022 balls in bip.parquet).
 Reads <work_dir>/bip.parquet (from extract_bip.py), writes <work_dir>/spray_park.parquet:
 one row per (game_pk, batter) for every hitter who batted in a 2025 or 2026 regular-season game.
 
@@ -94,10 +95,12 @@ def under_parks(balls, full, pc, nz, d1, d2, e1, e2, scheme, active):
     idx = np.array([pc[a] for a in active])
     q2 = sg(l2[:, None] + d2[idx][None, :] + e2[idx][:, z].T)
     q1 = (1 - q2) * sg(l1[:, None] + d1[idx][None, :] + e1[idx][:, z].T)
-    return q1, q2
+    p2 = sg(l2[:, None] + d2[idx][None, :])                       # park shift only, no zones
+    p1 = (1 - p2) * sg(l1[:, None] + d1[idx][None, :])
+    return q1, q2, p1, p2
 
 
-def main(work, scheme='5x5'):
+def main(work, scheme='5x5', m_first='2025-03', m_last='2026-10'):
     b = pd.read_parquet(f'{work}/bip.parquet')
     b['y'] = b.tb.clip(0, 2)
     b['dt'] = pd.to_datetime(b.game_date).values.astype('datetime64[D]').astype(int)
@@ -107,7 +110,7 @@ def main(work, scheme='5x5'):
     use = b[(b.park != 'NEUTRAL')].dropna(subset=X).reset_index(drop=True)
     parks = sorted(use.park.unique())
     out = []
-    for month in pd.period_range('2025-03', '2026-10', freq='M'):
+    for month in pd.period_range(m_first, m_last, freq='M'):
         m0, m1 = str(month.start_time.date()), str((month + 1).start_time.date())
         tgt = games[(games.game_date >= m0) & (games.game_date < m1) & (games.park != 'NEUTRAL')]
         if tgt.empty:
@@ -116,7 +119,7 @@ def main(work, scheme='5x5'):
         tr = use[use.game_date < m0]
         model = park_model(tr, parks, scheme)
         hist = use[use.game_date < m1].sort_values(['batter', 'dt']).reset_index(drop=True)
-        q1, q2 = under_parks(hist, *model, scheme, active)
+        q1, q2, p1, p2 = under_parks(hist, *model, scheme, active)
         n1, n2 = q1.mean(1), q2.mean(1)                         # average active park = "neutral"
         T0 = pd.Timestamp(m0).to_datetime64().astype('datetime64[D]').astype(int)
         w = np.exp2((hist.dt.values - T0) / HL)
@@ -144,6 +147,11 @@ def main(work, scheme='5x5'):
         decay = np.exp2(-(t.dt.values - T0) / HL)
         neff = hw * decay
         lr1 = L1[lpos, pk] / LW[lpos, 1]; lr2 = L2[lpos, pk] / LW[lpos, 2]
+        # one number per park (park shift, no zones), league ball mix: the plain park factor for comparison
+        pw = w[order, None]
+        P1 = np.cumsum(p1[order] * pw, 0)[lpos, pk] / np.cumsum(p1.mean(1)[order] * w[order])[lpos]
+        P2 = np.cumsum(p2[order] * pw, 0)[lpos, pk] / np.cumsum(p2.mean(1)[order] * w[order])[lpos]
+        t['r1_pk'], t['r2_pk'] = P1, P2
         r1 = np.where(hn1 > 0, h1 / np.where(hn1 > 0, hn1, 1), lr1)
         r2 = np.where(hn2 > 0, h2 / np.where(hn2 > 0, hn2, 1), lr2)
         t['neff'] = neff
@@ -155,11 +163,11 @@ def main(work, scheme='5x5'):
         print(month, 'train balls %d | hitter-games %d | r2_h sd %.3f, r2_lg sd %.3f' % (
             len(tr), len(t), t.r2_h.std(), t.r2_lg.std()), flush=True)
     o = pd.concat(out, ignore_index=True)
-    o.to_parquet(f'{work}/spray_park_{scheme}.parquet')
+    o.to_parquet(f'{work}/spray_park_{scheme}{"" if (m_first, m_last) == ("2025-03", "2026-10") else "_" + m_first[:4]}.parquet')
     # park x zone table from the last model, for the write-up
     full, pc, nz, d1, d2, e1, e2 = model
     np.savez(f'{work}/park_zone_{scheme}.npz', parks=np.array(parks), d1=d1, d2=d2, e1=e1, e2=e2)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], *(sys.argv[2:3] or []))
+    main(*sys.argv[1:5])
