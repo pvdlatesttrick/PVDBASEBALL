@@ -33,6 +33,31 @@ python -m odds.run --source api --props total_bases hits --max-events 5
 python -m odds.run --source api --bookmakers betmgm,williamhill_us
 ```
 
+## Source 1b: PropLine (free key, daily logging for the season)
+
+[PropLine](https://prop-line.com/docs) gives a free key with 1,000 requests a
+day, with DraftKings, FanDuel and BetMGM (Caesars, bet365, Circa are paid).
+Odds history and closing lines are paid, so the free key only helps going
+forward: `odds/daily.py` takes an hourly snapshot and the snapshots become the
+history. Each snapshot is 2 requests (events list + one bulk odds call for
+every game), about 32 a day. Rows carry `player_id` (MLBAM), `mlb_game_pk`,
+`commence_time` and `line_type` (main / alternate / milestone, where
+"2+ Total Bases" is stored as Over 1.5).
+
+```
+echo 'PROPLINE_API_KEY=your_key' >> .env       # .env is git-ignored
+python -m odds.run --source propline             # one-off pull to odds/output/
+python -m odds.daily --dry-run                   # list today's games, no odds call
+bash odds/install_mac_job.sh                     # hourly job, 8 AM to 11 PM
+bash odds/install_mac_job.sh --remove            # uninstall
+```
+
+The job writes `~/Coding/baseball-model/odds_history/propline/<ET date>/propline_<HHMM>Z.csv.gz`
+and one status line per run to `runs.jsonl` there. With no game in the next 30
+hours (off-season) it makes 1 request and writes nothing else. Optional
+settings in `.env`: `PROPLINE_BOOKMAKERS=draftkings,fanduel,betmgm`,
+`PROPLINE_PROPS=total_bases,hits`. Log: `~/Library/Logs/propline-odds.log`.
+
 ## Source 2: config-driven browser scraper
 
 For a book you have access to. Add it to `BOOKS` in `odds/config.py`

@@ -33,6 +33,11 @@ COLUMNS = [
     "under_decimal",
     "event",
     "raw_text",
+    # Join keys, filled by API sources that expose them (PropLine).
+    "player_id",  # MLBAM id as a string, e.g. "592450"
+    "line_type",  # main | alternate | milestone
+    "mlb_game_pk",
+    "commence_time",
 ]
 
 
@@ -53,6 +58,11 @@ class PropOdds:
     under_decimal: Optional[float] = None
     event: str = ""  # e.g. "NYY @ BOS" when the source exposes it
     raw_text: str = ""  # original scraped text, kept for auditing the parser
+    player_id: str = ""
+    line_type: str = ""
+    mlb_game_pk: str = ""
+    commence_time: str = ""
 
     def to_dict(self) -> dict:
-        return {k: asdict(self)[k] for k in COLUMNS}
+        d = asdict(self)
+        return {k: d[k] for k in COLUMNS}
