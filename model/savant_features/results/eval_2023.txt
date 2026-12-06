@@ -1,0 +1,49 @@
+2023: 38,874 hitter-games from 2023-04-01, feature rows missing 0.000%
+cross-fit terms (z-scored, logit units, se):
+  fit cf: core: H1-fit []  H2-fit []
+  fit cf: core+blast: H1-fit [blast +0.008(0.002)]  H2-fit [blast +0.035(0.011)]
+  fit cf: core+sq: H1-fit [sq +0.008(0.002)]  H2-fit [sq +0.003(0.010)]
+  fit cf: core+blast+sq: H1-fit [blast +0.007(0.002) sq +0.007(0.002)]  H2-fit [blast +0.035(0.011) sq +0.002(0.011)]
+  fit cf: park1: H1-fit []  H2-fit []
+  fit cf: parkLR+pullair%: H1-fit [pullair +0.005(0.015)]  H2-fit [pullair +0.009(0.014)]
+  fit cf: parkLR: H1-fit []  H2-fit []
+
+2023 top-N hit rate (Apr 1 on)               top500  top1000  hitters | Jul-on top500 top1000
+  base                           49.6%   48.0%   134   |   51.4%   48.9%
+  park1                          52.0%   50.6%   140   |   54.6%   50.3%
+  parkLR                         53.0%   49.7%   151   |   53.2%   50.4%
+  parkLR+dir                     53.0%   50.3%   158   |   52.8%   49.7%
+  parkLR+spd                     52.0%   51.1%   151   |   54.0%   51.7%
+  parkLR+dir+spd                 51.4%   49.6%   162   |   53.0%   50.8%
+  park1+spd                      52.6%   51.2%   146   |   55.2%   51.3%
+  park1+spd12                    52.2%   50.9%   147   |   55.2%   51.3%
+  park1+dir/2                    52.4%   50.4%   149   |   53.8%   49.3%
+  park1+spd+dir/2                53.0%   51.1%   153   |   55.6%   50.2%
+  cf: park1                      49.0%   50.7%   147   |   54.6%   50.3%
+  cf: parkLR                     50.6%   49.5%   155   |   53.2%   50.4%
+  cf: parkLR+pullair%            52.4%   49.1%   157   |   53.4%   50.2%
+  cf: core                       49.6%   49.8%   155   |   55.6%   50.2%
+  cf: core+blast                 52.0%   51.3%   149   |   53.8%   51.2%
+  cf: core+sq                    50.0%   49.5%   155   |   54.8%   50.7%
+  cf: core+blast+sq              51.6%   50.6%   151   |   53.0%   50.6%
+
+2023 differences, pp (95% day-clustered CI, P>0)
+  park1                  vs base             top500  +2.4 (-0.6..+6.8, 94%)   top1000  +2.6 (+0.1..+5.2, 98%)
+  parkLR                 vs park1            top500  +1.0 (-2.0..+3.2, 69%)   top1000  -0.9 (-2.8..+0.9, 15%)
+  parkLR+dir             vs parkLR           top500  +0.0 (-2.2..+2.2, 49%)   top1000  +0.6 (-1.2..+2.1, 68%)
+  parkLR+spd             vs parkLR           top500  -1.0 (-4.0..+2.0, 18%)   top1000  +1.4 (-0.3..+3.1, 93%)
+  parkLR+dir+spd         vs parkLR           top500  -1.6 (-4.2..+1.8, 18%)   top1000  -0.1 (-1.6..+1.9, 55%)
+  park1+spd              vs park1            top500  +0.6 (-3.0..+3.0, 59%)   top1000  +0.6 (-1.3..+2.2, 65%)
+  park1+spd12            vs park1            top500  +0.2 (-3.2..+3.0, 56%)   top1000  +0.3 (-1.4..+2.3, 62%)
+  park1+spd12            vs park1+spd        top500  -0.4 (-1.0..+0.6, 31%)   top1000  -0.3 (-0.5..+0.4, 34%)
+  park1+dir/2            vs park1            top500  +0.4 (-1.2..+2.0, 67%)   top1000  -0.2 (-1.8..+1.0, 30%)
+  park1+spd+dir/2        vs park1            top500  +1.0 (-2.6..+3.6, 70%)   top1000  +0.5 (-1.2..+2.4, 71%)
+  cf: parkLR+pullair%    vs cf: parkLR       top500  +1.8 (-1.2..+2.6, 77%)   top1000  -0.4 (-0.8..+0.9, 48%)
+  cf: core+blast         vs cf: core         top500  +2.4 (-0.8..+4.4, 93%)   top1000  +1.5 (-0.3..+3.0, 94%)
+  cf: core+sq            vs cf: core         top500  +0.4 (-1.0..+1.2, 52%)   top1000  -0.3 (-0.9..+0.3, 14%)
+  cf: core+blast+sq      vs cf: core         top500  +2.0 (-1.0..+4.0, 88%)   top1000  +0.8 (-0.9..+2.4, 80%)
+  cf: core               vs cf: park1        top500  +0.6 (-1.8..+3.2, 62%)   top1000  -0.9 (-2.7..+0.7, 9%)
+  cf: core+blast         vs cf: park1        top500  +3.0 (-0.8..+5.8, 93%)   top1000  +0.6 (-1.6..+2.3, 58%)
+  cf: core+blast         vs base             top500  +2.4 (-1.0..+6.0, 93%)   top1000  +3.3 (+0.1..+5.7, 98%)
+
+Paredes avg dir shift (2+ per BIP) +0.0184, avg P(TB>=2) change from dir +3.64pp

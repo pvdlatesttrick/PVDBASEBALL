@@ -1,0 +1,36 @@
+target 2025: training balls 371,277 from [np.int64(2022), np.int64(2023), np.int64(2024)]
+park x side, 2+ bases factor, biggest splits:
+stand      L      R    gap
+park                      
+CIN    1.224  1.103  0.121
+BOS    1.134  1.020  0.114
+TOR    1.085  0.972  0.114
+MIN    0.965  1.039 -0.074
+CHC    1.023  0.953  0.070
+SF     0.929  0.990 -0.061
+LAD    1.005  1.060 -0.055
+KC     0.992  0.938  0.054
+conversion by ball type (training seasons) and change per +1 ft/s sprint speed:
+   type  balls  1B rate  2B+ rate  1B per ft/s  2B+ per ft/s
+fb_cent  20268   0.0605    0.1035      -0.0006       -0.0020
+fb_oppo  20381   0.0768    0.0980      -0.0019       -0.0001
+fb_pull  15178   0.0383    0.3887      -0.0029        0.0030
+gb_cent  26927   0.3300    0.0108       0.0075        0.0023
+gb_oppo  19928   0.3619    0.0394       0.0123        0.0036
+gb_pull  66297   0.1765    0.0343       0.0110        0.0026
+ld_cent  18789   0.3794    0.1810      -0.0064        0.0086
+ld_oppo  14209   0.3779    0.2170      -0.0094        0.0123
+ld_pull  20997   0.3595    0.3624      -0.0095        0.0101
+pu_cent   4277   0.0070    0.0035      -0.0010       -0.0002
+pu_oppo  14123   0.0107    0.0062      -0.0012       -0.0003
+pu_pull   5112   0.0065    0.0029      -0.0012        0.0007
+sprint speed slopes per ft/s (grounders, air):  1B +0.0105 -0.0040   2B+ +0.0024 +0.0043
+coverage: park 0.864 stand 0.949 sprint 0.880 past BIP>=50 0.943 swings>=100 0.954
+  d2_dir   sd 0.0061  p5 -0.0094  p95 +0.0111
+  d2_spd   sd 0.0042  p5 -0.0059  p95 +0.0087
+  d1_spd   sd 0.0031  p5 -0.0037  p95 +0.0070
+  pullair  sd 0.0328  p5 +0.1063  p95 +0.2126
+  blast    sd 0.0254  p5 +0.0800  p95 +0.1676
+  sq       sd 0.0543  p5 +0.2586  p95 +0.4297
+  r2_ps    sd 0.0550  p5 +0.9301  p95 +1.1027
+saved 40746
