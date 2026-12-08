@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Picks Mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a betting desk's morning sheet, dense and exact
+   IDEA the manager's lineup card: one ruled row per play, stitched red accent
+   PICTURE the five play cards themselves, each with its zone heat maps and matchup log
+   COLOUR white card stock, deep ink, baseball-stitch red for plays, field green for "helps", clay for "hurts"
+   TYPE Barlow Condensed (scoreboard lettering) + Inter
+   LAYOUT laptop: slate strip, then cards with model / drivers / matchup in three columns; phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0e1114);--card:light-dark(#ffffff,#171b20);--ink:light-dark(#13161a,#eceae4);--mute:light-dark(#5d6470,#9aa3ad);--rule:light-dark(#dcd7cc,#2a3038);--red:light-dark(#c8102e,#ff5a6e);--up:light-dark(#1f7a4a,#4cc98a);--dn:light-dark(#b0461b,#f08a5a);--tint:light-dark(#f7f5f0,#1d2228);--hi:light-dark(#13161a,#eceae4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+header{background:var(--ink);color:var(--bg);padding:18px 0 16px}
+header .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+header h1{margin:0;font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:700}
+header p{margin:2px 0 0;opacity:.75;font-size:14px}
+.dates{display:flex;gap:6px;flex-wrap:wrap}
+.dates button{font:600 15px "Barlow Condensed",sans-serif;background:transparent;color:inherit;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer}
+.dates button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.dates button:disabled{opacity:.4;cursor:default}
+.slate{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-bottom:1px solid var(--rule);background:var(--card)}
+.slate div{padding:12px 16px;border-right:1px solid var(--rule)}
+.slate b{display:block;font:600 26px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.slate span{font-size:13px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:20px 0 12px}
+.bar h2{margin:0;font-size:28px;font-weight:600}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:44px}
+.tog input{width:20px;height:20px;accent-color:var(--red)}
+.pick{background:var(--card);border:1px solid var(--rule);border-left:5px solid var(--red);border-radius:8px;margin-bottom:16px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.25fr) minmax(0,1.1fr)}
+.pick>section{padding:16px 18px;border-right:1px solid var(--rule)}
+.pick>section:last-child{border-right:0}
+.who h3{margin:0;font-size:30px;line-height:1.05;font-weight:700}
+.who .sub{color:var(--mute);font-size:14px;margin:2px 0 4px}
+.who .chips,.who .fwhy{margin-bottom:10px}
+.prob{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.prob b{font:700 clamp(44px,6vw,58px)/1 "Barlow Condensed",sans-serif}
+.prob em{font-style:normal;font-weight:600;color:var(--up);white-space:nowrap}
+.meter{position:relative;height:10px;background:var(--tint);border-radius:5px;margin:10px 0 4px;border:1px solid var(--rule)}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:5px}
+.meter s{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.mrow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:auto auto;gap:2px 12px;font-size:13.5px;margin-top:12px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spark{display:flex;gap:2px;align-items:flex-end;height:30px;margin-top:4px}
+.spark i{flex:1;background:var(--rule);border-radius:1px;min-height:2px}
+.spark i.h{background:var(--ink)}
+.lbl{font:600 17px "Barlow Condensed",sans-serif;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lbl small{font:400 12.5px Inter,sans-serif;color:var(--mute)}
+.drv{list-style:none;margin:0 0 14px;padding:0}
+.drv li{display:grid;grid-template-columns:7.2em minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule);font-size:13.5px;align-items:baseline}
+.drv li:last-child{border-bottom:0}
+.drv .n{color:var(--mute)}
+.drv .v{font-weight:600;white-space:nowrap;text-align:right}
+.up{color:var(--up)}.dn{color:var(--dn)}.nu{color:var(--mute)}
+.tag{display:inline-block;font-size:11.5px;border:1px solid var(--rule);border-radius:10px;padding:0 7px;color:var(--mute);margin-left:4px;white-space:nowrap}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.zone{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;aspect-ratio:1/1.05;border:2px solid var(--ink);padding:2px;border-radius:3px}
+.zone div{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;font-variant-numeric:tabular-nums;border-radius:2px;line-height:1.15}
+.zone div small{font-size:11px;opacity:.75}
+.cap{font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.35}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:2px}
+.bvp .big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin-bottom:8px}
+.bvp .big div{padding:6px 8px;border-right:1px solid var(--rule);text-align:center}
+.bvp .big div:last-child{border-right:0}
+.bvp .big b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.bvp .big span{font-size:12px;color:var(--mute)}
+.warn{font-size:12.5px;background:var(--tint);border-radius:6px;padding:7px 9px;color:var(--mute);margin:8px 0}
+.warn b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--mute)}
+.empty{padding:16px;border:1px dashed var(--rule);border-radius:6px;color:var(--mute);font-size:13.5px;text-align:center}
+.res{display:none;margin-top:12px;padding:8px 10px;border-radius:6px;font-weight:600;font-size:14px}
+body.show .res{display:block}
+.res.w{background:color-mix(in srgb,var(--up) 15%,transparent);color:var(--up)}
+.res.l{background:color-mix(in srgb,var(--dn) 15%,transparent);color:var(--dn)}
+.res span{font-weight:400;color:var(--mute)}
+.pen{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+.pen.on{background:color-mix(in srgb,var(--dn) 9%,transparent);border-radius:6px;padding:10px;border-top:0}
+.flag{font:600 12.5px Inter,sans-serif;background:var(--dn);color:var(--card);border-radius:10px;padding:2px 9px;white-space:nowrap}
+.tag.fat{border-color:var(--dn);color:var(--dn)}
+.pills{display:flex;gap:6px;margin-bottom:6px}
+.vd,.tier{font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.02em;border-radius:4px;padding:2px 8px}
+.vd.t{background:var(--red);color:#fff}.vd.l{background:var(--tint);color:var(--ink);border:1px solid var(--rule)}.vd.x{color:var(--mute);border:1px solid var(--rule)}
+.tier{border:1px solid var(--ink)}
+.ctl{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+#price{width:90px;font:16px Inter,sans-serif;padding:8px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink)}
+.wx{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+.wxrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wxrow div{background:var(--tint);border-radius:6px;padding:6px 9px}
+.wxrow b{display:block;font:600 19px/1.15 "Barlow Condensed",sans-serif}
+.wxrow span{font-size:12.5px;color:var(--mute)}
+.flags{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0 4px}
+.fl{font:700 13px "Barlow Condensed",sans-serif;padding:2px 8px;border-radius:4px;border:1px solid var(--rule);color:var(--mute)}
+.fl.g{background:var(--up);border-color:var(--up);color:var(--card)}.fl.r{background:var(--dn);border-color:var(--dn);color:var(--card)}
+.fsum{font-size:12.5px;color:var(--mute);margin-left:4px}
+.fwhy{font-size:12.5px;color:var(--mute);line-height:1.4}
+.fwhy span{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:12px;align-items:center}
+.chip{font:600 12px "Barlow Condensed",sans-serif;padding:1px 7px;border-radius:10px;border:1px solid currentColor}
+.chip.g{color:var(--up)}.chip.r{color:var(--dn)}
+.zrow{font-size:12.5px;color:var(--mute);margin:6px 0 4px;line-height:1.4}
+.zrow .chip{margin-right:4px}
+.notes{background:var(--card);border-top:1px solid var(--rule);margin-top:24px;padding:20px 0 40px}
+.notes h2{font-size:24px;margin:0 0 8px;font-weight:600}
+.notes ul{margin:0;padding-left:18px;max-width:80ch;font-size:14px}
+.notes li{margin:4px 0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(max-width:1000px){.pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pick>section.mx{grid-column:1/-1;border-top:1px solid var(--rule);border-right:0}}
+@media(max-width:640px){.pick{grid-template-columns:minmax(0,1fr)}.pick>section{border-right:0;border-bottom:1px solid var(--rule)}.pick>section.mx{border-top:0}.slate div{border-bottom:1px solid var(--rule)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>Over 1.5 total bases: today's plays</h1><p>Mock-up with real data from Saturday, May 31, 2025, as the page would have looked before first pitch.</p></div>
+  <nav class="dates" aria-label="Slate date">
+    <button disabled>May 30</button><button aria-pressed="true">Sat May 31, 2025</button><button disabled>Jun 1</button>
+  </nav>
+</div></header>
+<div class="slate" id="slate"></div>
+<main class="wrap">
+  <div class="bar">
+    <h2 id="cnt">Plays</h2>
+    <div class="ctl"><label class="tog" for="price">Price <input id="price" type="number" step="5" value="105" inputmode="numeric"></label><label class="tog"><input type="checkbox" id="showres"> Show how it went (past date)</label></div>
+  </div>
+  <div id="picks"></div>
+</main>
+<div class="notes"><div class="wrap">
+  <h2>What's real and what's a guess in this mock</h2>
+  <ul>
+    <li><b>Model:</b> probabilities are the repo's Retrosheet <i>logit</i> model, walk-forward (fit on 2023-24, features from earlier dates only). Your local production model on the Mac would give slightly different numbers. The slate shows every starter at 50% or higher, which gave 5 on this date.</li>
+    <li><b>Price is assumed:</b> +105 for every play (break-even 48.8%), the typical best-book price we measured for top-quintile hitters. Real quotes would replace it in season.</li>
+    <li><b>Heat maps:</b> hitter zones are his own xTB per PA vs right-handers by location, shown as his edge over his own norm after shrinkage (2022 to May 30, 2025). Pitcher zones are where the starter threw to that batter side in 2024-25, vs league. The heat-map score uses pitch class x location; it held up out of sample but is small and is <b>not in the model</b> yet.</li>
+    <li><b>Matchup history</b> is every PA between the two since 2022 (Statcast). Tests on 2024-26 found no player-specific signal in it, so it is shown as history only and never moves the number.</li>
+    <li><b>Zone matchup flag</b> shows when the heat-map score is worth at least 0.5pp either way, with the zone that drives it. "Validated" means that hitter's zone read held out of sample in the player edge scan (which used 2026 data, so on this 2025 date it's a peek ahead; live it would only use past seasons). Display only, not in the number yet.</li>
+    <li><b>Direction and defense</b> are context only; a test on 2023-25 found neither adds to the picks (defense_dir report). PARK SUITS HIS SPRAY shows for top-40 direction hitters with a park fit of 0.3pp or more (none on this date; José Ramírez at Cleveland is the clearest real case). Defense uses the posted starting CF and RF and their ratings from prior seasons only (the two spots whose ratings carry over year to year). WEAK CF/RF shows at +0.7 or worse per 100 balls; TOP CF/RF DEFENSE (about -1pp in the test, not proven) shows at -1.0 or better.</li>
+    <li><b>Fatigued bullpen</b> = the opposing pen threw 80th-percentile-or-more relief pitches over the prior 3 days, or 2+ of its top 4 arms are likely down (pitched back-to-back, 25+ pitches yesterday, or 40+ over 3 days). "Top 4" is a guess: the most-used relievers with better-than-team-median results, since we don't have leverage data in this cache.</li>
+    <li><b>Verdicts</b> follow your board: TARGET = model at least 3pp over the price's break-even, LEAN = over break-even but under 3pp. TARGET also needs zero red flags, as on your board. The flag cutoffs here are my approximations of your board's: BAT from 2025 xTB/PA (top fifth / bottom third), PA from lineup slot, PARK from the zone park factor, AIR from temperature vs normal (your board uses air density). Supporting chips are shown but not in the number. STAR/REG tiers here are my guess, not your board's tier rule.</li>
+    <li><b>Weather</b> is the 7 PM local reading from your weather.parquet (Open-Meteo), with the anomaly vs that park's normal. Wind out/in uses the bearing logic from your old site and park bearings I haven't verified. Roof status is inferred (Chase Field over 92°F = likely closed). No rain or first-pitch time yet.</li>
+    <li><b>Park:</b> overall and pull-field hard-fly factors from the zone park table (PR 6); a candidate feature, not in the model. Weather, lineup confirmation and line movement are not in this mock.</li>
+  </ul>
+</div></div>
+<script>
+{
+const D={"date":"2025-05-31","tau_pgcell":0.06791602650550702,"picks":[{"name":"James Wood","team":"WSH","opp":"AZ","park":"AZ","stand":"L","slot":2,"p_logit":0.5025279169000468,"p_mbase":0.4945336372571622,"p_best":0.4212040393831756,"p_base":0.3612425967848894,"starter":"Brandon Pfaadt","throws":"R","score":-0.0026113974287782895,"score_pp":-0.22405789938917722,"npit":2010,"drivers":[{"cell":"hard:hi-md","u":0.058208955223880594,"ul":0.0684904056938127,"post":0.12172277606826672,"n":17,"pp":-0.10737755827729119},{"cell":"hard:lo-aw","u":0.04328358208955224,"ul":0.05667980029164373,"post":-0.05995949160245672,"n":28,"pp":0.0689171711336379},{"cell":"off:lo-md","u":0.050746268656716415,"ul":0.032935461753145795,"post":-0.036700575093252225,"n":27,"pp":-0.05608461626504097}],"grid":{"hi-in":{"h_post":0.010177023224496515,"h_raw":0.28244,"h_n":25,"p_share":0.06069651741293532,"lg_share":0.07697656227366226},"hi-md":{"h_post":0.1026869812404112,"h_raw":1.0841428571428573,"h_n":14,"p_share":0.061691542288557215,"lg_share":0.08254869581172562},"hi-aw":{"h_post":-0.020266284359523663,"h_raw":0.24009523809523808,"h_n":21,"p_share":0.10945273631840796,"lg_share":0.15372376896408532},"md-in":{"h_post":0.03051177916646603,"h_raw":0.5776388888888889,"h_n":36,"p_share":0.06368159203980099,"lg_share":0.06574055296423985},"md-md":{"h_post":0.052306413644434994,"h_raw":0.8421818181818183,"h_n":33,"p_share":0.0626865671641791,"lg_share":0.06705632973124354},"md-aw":{"h_post":-0.021781532788829487,"h_raw":0.45866666666666667,"h_n":36,"p_share":0.1208955223880597,"lg_share":0.1095112553234638},"lo-in":{"h_post":0.013552236376459355,"h_raw":0.39724242424242423,"h_n":66,"p_share":0.17761194029850746,"lg_share":0.14979092427885776},"lo-md":{"h_post":-0.0641589798567657,"h_raw":0.4340112359550562,"h_n":89,"p_share":0.1517412935323383,"lg_share":0.12193267085783817},"lo-aw":{"h_post":-0.051541314619669404,"h_raw":0.21413114754098359,"h_n":61,"p_share":0.19154228855721392,"lg_share":0.17271923979488368}},"bvp":{"pa":3,"hits":1,"tb":1,"hr":0,"k":1,"bb":0,"xslg":0.08733333333333333,"games":[{"date":"2025-04-04","pa":3,"tb":1,"hits":1,"k":1}]},"form":{"pa":250,"xtb":0.50264,"tb":0.5,"g":57,"r2":0.5263157894736842,"last15":[0,3,0,5,1,2,2,3,0,4,2,4,6,2,4],"lg":0.36758450154547445},"platoon":{"L":{"xtb":0.4277401960784314,"n":204},"R":{"xtb":0.4469475065616798,"n":381}},"sp":{"pa":260,"xtb":0.5030038461538462,"k":0.18846153846153846,"xtb_side":0.50225,"pa_side":164},"pen":{"pa":386,"xtb":0.4320880829015544,"lg":0.3567440213315557},"result":{"tb":2,"pa":6,"line":[1,1,0,0,0,0]},"pf":{"all":1.08,"pull":0.94,"pull_name":"pull-side (RF line)"}},{"name":"Jarren Duran","team":"BOS","opp":"ATL","park":"ATL","stand":"L","slot":1,"p_logit":0.5213456685842847,"p_mbase":0.5028873279892113,"p_best":0.4153609654712172,"p_base":0.3612425967848894,"starter":"Spencer Schwellenbach","throws":"R","score":-0.00015084295617052716,"score_pp":-0.012942325639431231,"npit":1508,"drivers":[{"cell":"off:lo-aw","u":0.08819628647214854,"ul":0.05404583248833908,"post":-0.0326421426769717,"n":112,"pp":-0.09564503446408182},{"cell":"hard:hi-aw","u":0.09681697612732096,"ul":0.11227800793811744,"post":-0.05088342986402794,"n":88,"pp":0.0674997461226804},{"cell":"brk:lo-md","u":0.05968169761273209,"ul":0.045557261639192284,"post":0.049036163251199257,"n":97,"pp":0.05942577911810051}],"grid":{"hi-in":{"h_post":0.0001358025934163282,"h_raw":0.39592105263157895,"h_n":76,"p_share":0.033156498673740056,"lg_share":0.07697656227366226},"hi-md":{"h_post":0.021506766153002423,"h_raw":0.4976881720430108,"h_n":93,"p_share":0.05238726790450928,"lg_share":0.08254869581172562},"hi-aw":{"h_post":-0.05665503283257521,"h_raw":0.19847524752475246,"h_n":101,"p_share":0.12931034482758622,"lg_share":0.15372376896408532},"md-in":{"h_post":-0.0120243007558367,"h_raw":0.43875000000000003,"h_n":116,"p_share":0.06830238726790451,"lg_share":0.06574055296423985},"md-md":{"h_post":-0.006886971595736488,"h_raw":0.644764705882353,"h_n":119,"p_share":0.08289124668435013,"lg_share":0.06705632973124354},"md-aw":{"h_post":-0.005126368154895472,"h_raw":0.42661363636363636,"h_n":88,"p_share":0.11007957559681697,"lg_share":0.1095112553234638},"lo-in":{"h_post":0.02430111296286421,"h_raw":0.3021005025125628,"h_n":199,"p_share":0.21087533156498675,"lg_share":0.14979092427885776},"lo-md":{"h_post":0.04414567032213796,"h_raw":0.5263269230769231,"h_n":208,"p_share":0.14389920424403183,"lg_share":0.12193267085783817},"lo-aw":{"h_post":-0.026209928124367128,"h_raw":0.2960989010989011,"h_n":182,"p_share":0.16909814323607428,"lg_share":0.17271923979488368}},"bvp":{"pa":6,"hits":2,"tb":4,"hr":0,"k":1,"bb":1,"xslg":0.5476000000000001,"games":[{"date":"2024-06-05","pa":3,"tb":3,"hits":1,"k":1},{"date":"2025-05-18","pa":3,"tb":1,"hits":1,"k":0}]},"form":{"pa":273,"xtb":0.3713992673992674,"tb":0.3882783882783883,"g":58,"r2":0.4827586206896552,"last15":[1,4,5,1,5,0,1,3,5,0,4,3,0,2,0],"lg":0.36758450154547445},"platoon":{"L":{"xtb":0.34381072555205044,"n":317},"R":{"xtb":0.4318333333333333,"n":690}},"sp":{"pa":275,"xtb":0.40070545454545453,"k":0.21818181818181817,"xtb_side":0.4817350993377483,"pa_side":151},"pen":{"pa":354,"xtb":0.33790677966101695,"lg":0.3567440213315557},"result":{"tb":0,"pa":4,"line":[0,0,0,0]},"pf":{"all":0.88,"pull":1.65,"pull_name":"pull-side (RF line)"}},{"name":"Kerry Carpenter","team":"DET","opp":"KC","park":"KC","stand":"L","slot":1,"p_logit":0.5019386680329128,"p_mbase":0.4765581630764569,"p_best":0.4469939766579153,"p_base":0.3612425967848894,"starter":"Michael Wacha","throws":"R","score":-0.0015577500284569635,"score_pp":-0.13365495244160747,"npit":1777,"drivers":[{"cell":"off:lo-aw","u":0.12380416432189083,"ul":0.05404583248833908,"post":-0.07973257462630816,"n":85,"pp":-0.4772205780106421},{"cell":"brk:lo-in","u":0.033202025886325266,"ul":0.0686183619665672,"post":-0.07168008732682209,"n":67,"pp":0.21781583220778714},{"cell":"off:lo-md","u":0.06077658975801913,"ul":0.032935461753145795,"post":0.07947384364462325,"n":43,"pp":0.18984463674884527}],"grid":{"hi-in":{"h_post":-0.04903496196494941,"h_raw":0.30704109589041095,"h_n":73,"p_share":0.10917276308384918,"lg_share":0.07697656227366226},"hi-md":{"h_post":0.028977122335878163,"h_raw":0.5740425531914893,"h_n":94,"p_share":0.10410804727068092,"lg_share":0.08254869581172562},"hi-aw":{"h_post":0.02757754654074524,"h_raw":0.42899099099099103,"h_n":111,"p_share":0.13674732695554306,"lg_share":0.15372376896408532},"md-in":{"h_post":0.029046342552094814,"h_raw":0.5905492957746479,"h_n":71,"p_share":0.07709622960045019,"lg_share":0.06574055296423985},"md-md":{"h_post":0.04903915518959021,"h_raw":0.8265652173913043,"h_n":92,"p_share":0.0742824985931345,"lg_share":0.06705632973124354},"md-aw":{"h_post":-0.007892120935527816,"h_raw":0.4805,"h_n":90,"p_share":0.09060213843556555,"lg_share":0.1095112553234638},"lo-in":{"h_post":-0.06829063257194942,"h_raw":0.24163963963963964,"h_n":111,"p_share":0.11705120990433314,"lg_share":0.14979092427885776},"lo-md":{"h_post":0.030617703357930716,"h_raw":0.5827286821705426,"h_n":129,"p_share":0.11311198649409117,"lg_share":0.12193267085783817},"lo-aw":{"h_post":-0.03515523680922364,"h_raw":0.30961788617886177,"h_n":123,"p_share":0.1778277996623523,"lg_share":0.17271923979488368}},"bvp":{"pa":9,"hits":4,"tb":8,"hr":1,"k":2,"bb":0,"xslg":0.9101111111111112,"games":[{"date":"2024-04-28","pa":3,"tb":0,"hits":0,"k":1},{"date":"2024-05-20","pa":3,"tb":6,"hits":2,"k":1},{"date":"2025-04-20","pa":3,"tb":2,"hits":2,"k":0}]},"form":{"pa":206,"xtb":0.4787281553398058,"tb":0.45145631067961167,"g":54,"r2":0.37037037037037035,"last15":[2,1,2,0,1,0,4,0,1,2,2,1,0,1,1],"lg":0.36758450154547445},"platoon":{"L":{"xtb":0.3093529411764706,"n":68},"R":{"xtb":0.5201316397228638,"n":433}},"sp":{"pa":259,"xtb":0.37485714285714283,"k":0.16988416988416988,"xtb_side":0.3901176470588235,"pa_side":119},"pen":{"pa":376,"xtb":0.3804122340425532,"lg":0.3567440213315557},"result":{"tb":0,"pa":4,"line":[0,0,0,0]},"pf":{"all":1.04,"pull":0.68,"pull_name":"pull-side (RF line)"}},{"name":"Aaron Judge","team":"NYY","opp":"LAD","park":"LAD","stand":"R","slot":2,"p_logit":0.5882143012535,"p_mbase":0.5663034897168301,"p_best":0.5684244841812988,"p_base":0.3612425967848894,"starter":"Landon Knack","throws":"R","score":-0.012220137946703995,"score_pp":-1.048487835827203,"npit":764,"drivers":[{"cell":"brk:lo-aw","u":0.21596858638743455,"ul":0.12951443605835244,"post":-0.21081459256207977,"n":242,"pp":-1.5637733377202712},{"cell":"hard:lo-aw","u":0.04842931937172775,"ul":0.07974159778091104,"post":-0.1572351812135904,"n":172,"pp":0.4224270138555606},{"cell":"hard:md-in","u":0.020942408376963352,"ul":0.05097453761300489,"post":0.13325521638970578,"n":167,"pp":-0.3433662701033414}],"grid":{"hi-in":{"h_post":-0.06390373660288237,"h_raw":0.39703157894736846,"h_n":95,"p_share":0.12172774869109948,"lg_share":0.09806014025969238},"hi-md":{"h_post":0.031070188504309145,"h_raw":0.7877941176470589,"h_n":68,"p_share":0.13612565445026178,"lg_share":0.08332273552477583},"hi-aw":{"h_post":-0.1405325506283494,"h_raw":0.34809090909090906,"h_n":55,"p_share":0.11125654450261781,"lg_share":0.11002736999253546},"md-in":{"h_post":0.13483120413468924,"h_raw":0.8490225988700564,"h_n":177,"p_share":0.03664921465968586,"lg_share":0.07102927759807581},"md-md":{"h_post":0.31654814044293217,"h_raw":1.2611340782122904,"h_n":179,"p_share":0.07722513089005235,"lg_share":0.06843419682434362},"md-aw":{"h_post":-0.008957818583469071,"h_raw":0.6445686274509804,"h_n":153,"p_share":0.12958115183246074,"lg_share":0.10810686277220241},"lo-in":{"h_post":-0.09294084111351723,"h_raw":0.5019120879120879,"h_n":182,"p_share":0.02356020942408377,"lg_share":0.10839622902325068},"lo-md":{"h_post":0.10996655387986339,"h_raw":0.7986049822064057,"h_n":281,"p_share":0.07853403141361257,"lg_share":0.10672638301401675},"lo-aw":{"h_post":-0.24292337178261939,"h_raw":0.1841484184914842,"h_n":411,"p_share":0.28534031413612565,"lg_share":0.24589680499110705}},"bvp":{"pa":0,"hits":0,"tb":0,"hr":0,"k":0,"bb":0,"xslg":null,"games":[]},"form":{"pa":241,"xtb":0.6196970954356846,"tb":0.6597510373443983,"g":56,"r2":0.6607142857142857,"last15":[1,5,2,0,2,5,1,0,5,4,3,1,1,0,6],"lg":0.36758450154547445},"platoon":{"L":{"xtb":0.5882258064516129,"n":217},"R":{"xtb":0.6099505649717514,"n":708}},"sp":{"pa":99,"xtb":0.4591111111111112,"k":0.2222222222222222,"xtb_side":0.5585813953488372,"pa_side":43},"pen":{"pa":453,"xtb":0.4067549668874172,"lg":0.3567440213315557},"result":{"tb":9,"pa":4,"line":[0,4,1,4]},"pf":{"all":1.07,"pull":0.84,"pull_name":"pull-side (LF line)"}},{"name":"Shohei Ohtani","team":"LAD","opp":"NYY","park":"LAD","stand":"L","slot":1,"p_logit":0.5310749894924779,"p_mbase":0.5107957660702257,"p_best":0.5552729553375474,"p_base":0.3612425967848894,"starter":"Will Warren","throws":"R","score":-0.007745027685059184,"score_pp":-0.664523375378078,"npit":776,"drivers":[{"cell":"off:lo-aw","u":0.11469072164948453,"ul":0.05404583248833908,"post":-0.0871978701988602,"n":146,"pp":-0.4537194238689534},{"cell":"hard:lo-aw","u":0.03350515463917526,"ul":0.05667980029164373,"post":-0.13666050998257936,"n":87,"pp":0.27173365306503766},{"cell":"hard:hi-md","u":0.05154639175257732,"ul":0.0684904056938127,"post":0.1432475152457206,"n":138,"pp":-0.20825272142281626}],"grid":{"hi-in":{"h_post":0.011756849612345023,"h_raw":0.49866666666666665,"h_n":114,"p_share":0.03994845360824742,"lg_share":0.07697656227366226},"hi-md":{"h_post":0.2027380656258102,"h_raw":0.8339642857142857,"h_n":112,"p_share":0.06056701030927835,"lg_share":0.08254869581172562},"hi-aw":{"h_post":-0.009023206212406286,"h_raw":0.46184883720930237,"h_n":172,"p_share":0.16623711340206185,"lg_share":0.15372376896408532},"md-in":{"h_post":0.04399949818264854,"h_raw":0.7294999999999999,"h_n":122,"p_share":0.03994845360824742,"lg_share":0.06574055296423985},"md-md":{"h_post":0.21172520756241486,"h_raw":1.1027028985507246,"h_n":138,"p_share":0.05670103092783505,"lg_share":0.06705632973124354},"md-aw":{"h_post":-0.0810629202586659,"h_raw":0.5515144508670521,"h_n":173,"p_share":0.125,"lg_share":0.1095112553234638},"lo-in":{"h_post":-0.03445046752804941,"h_raw":0.4457912621359223,"h_n":206,"p_share":0.14175257731958762,"lg_share":0.14979092427885776},"lo-md":{"h_post":-0.011859773526184237,"h_raw":0.7765051020408162,"h_n":196,"p_share":0.163659793814433,"lg_share":0.12193267085783817},"lo-aw":{"h_post":-0.19052428790343096,"h_raw":0.3197950819672131,"h_n":244,"p_share":0.20618556701030927,"lg_share":0.17271923979488368}},"bvp":{"pa":0,"hits":0,"tb":0,"hr":0,"k":0,"bb":0,"xslg":null,"games":[]},"form":{"pa":252,"xtb":0.6381507936507937,"tb":0.5873015873015873,"g":55,"r2":0.5454545454545454,"last15":[5,8,5,0,3,4,2,0,1,0,4,4,4,0,8],"lg":0.36758450154547445},"platoon":{"L":{"xtb":0.5217228915662651,"n":332},"R":{"xtb":0.6475039001560062,"n":641}},"sp":{"pa":218,"xtb":0.33451376146788986,"k":0.3073394495412844,"xtb_side":0.34660150375939847,"pa_side":133},"pen":{"pa":350,"xtb":0.3383514285714286,"lg":0.3567440213315557},"result":{"tb":2,"pa":4,"line":[1,0,0,1]},"pf":{"all":1.07,"pull":0.75,"pull_name":"pull-side (RF line)"}}],"lg":0.36758450154547445};
+const PEN={"LAD": {"p3": 122, "pctl": 0.2513565891472868, "y": 45, "arms": [{"name": "K. Yates", "d": [0, 0, 0], "xtb": 0.30345, "out": false}, {"name": "J. Dreyer", "d": [0, 0, 12], "xtb": 0.213979797979798, "out": false}, {"name": "B. Casparius", "d": [0, 0, 20], "xtb": 0.3213037037037037, "out": false}, {"name": "M. Sauer", "d": [0, 0, 0], "xtb": 0.3695483870967742, "out": false}], "nout": 0, "flag": false}, "NYY": {"p3": 103, "pctl": 0.14786821705426356, "y": 56, "arms": [{"name": "M. Leiter Jr.", "d": [15, 0, 0], "xtb": 0.29770833333333335, "out": false}, {"name": "D. Williams", "d": [0, 0, 0], "xtb": 0.3116304347826087, "out": false}, {"name": "L. Weaver", "d": [0, 0, 0], "xtb": 0.2912696629213483, "out": false}, {"name": "F. Cruz", "d": [0, 0, 0], "xtb": 0.2669784946236559, "out": false}], "nout": 0, "flag": false}, "ATL": {"p3": 252, "pctl": 0.9484496124031008, "y": 70, "arms": [{"name": "D. Hern\u00e1ndez", "d": [0, 20, 0], "xtb": 0.23419791666666667, "out": false}, {"name": "A. Bummer", "d": [0, 22, 0], "xtb": 0.23639784946236558, "out": false}, {"name": "R. Montero", "d": [0, 26, 0], "xtb": 0.27781538461538463, "out": false}, {"name": "S. Blewett", "d": [0, 51, 0], "xtb": 0.2796595744680851, "out": true}], "nout": 1, "flag": true}, "AZ": {"p3": 131, "pctl": 0.30891472868217057, "y": 70, "arms": [{"name": "J. Beeks", "d": [0, 0, 12], "xtb": 0.3266293103448276, "out": false}, {"name": "S. Miller", "d": [13, 0, 0], "xtb": 0.3113258426966292, "out": false}, {"name": "J. Morillo", "d": [15, 0, 26], "xtb": 0.28141176470588236, "out": true}, {"name": "J. Martinez", "d": [0, 0, 0], "xtb": 0.22401960784313726, "out": false}], "nout": 1, "flag": false}, "KC": {"p3": 148, "pctl": 0.43197674418604654, "y": 108, "arms": [{"name": "J. Schreiber", "d": [10, 0, 0], "xtb": 0.3412065217391304, "out": false}, {"name": "C. Est\u00e9vez", "d": [16, 0, 0], "xtb": 0.32557731958762887, "out": false}, {"name": "D. Lynch IV", "d": [0, 0, 26], "xtb": 0.3293296703296703, "out": true}, {"name": "S. Cruz", "d": [0, 0, 0], "xtb": 0.25617808219178084, "out": false}], "nout": 1, "flag": false}};
+const WX={"AZ": {"t": 97.4, "at": 7.2, "h": 11, "w": 6.9, "call": "cross", "roof": "likely closed (97\u00b0F)"}, "ATL": {"t": 71.9, "at": -1.2, "h": 61, "w": 7.4, "call": "cross", "roof": "open air"}, "KC": {"t": 79.3, "at": 9.1, "h": 60, "w": 1.2, "call": "calm", "roof": "open air"}, "LAD": {"t": 73.7, "at": 6.7, "h": 55, "w": 3.8, "call": "out", "roof": "open air"}};
+const ZV={"James Wood": true, "Jarren Duran": false, "Kerry Carpenter": false, "Aaron Judge": true, "Shohei Ohtani": true};
+const DIR={"James Wood": {"rank": 223, "pab": 0.14, "fit": 0.001407, "de": -0.33}, "Jarren Duran": {"rank": 233, "pab": 0.143, "fit": -0.000286, "de": -0.39}, "Kerry Carpenter": {"rank": 50, "pab": 0.245, "fit": -0.001939, "de": 1.99}, "Aaron Judge": {"rank": 146, "pab": 0.23, "fit": 0.002206, "de": 1.53}, "Shohei Ohtani": {"rank": 135, "pab": 0.21, "fit": 0.000985, "de": 0.61}};
+const DEF={"Kerry Carpenter": {"cf": "Dairon Blanco", "cfr": -0.254, "rf": "Mark Canha", "rfr": 0.233}, "James Wood": {"cf": "Alek Thomas", "cfr": 0.23, "rf": "Corbin Carroll", "rfr": 0.355}, "Aaron Judge": {"cf": "Andy Pages", "cfr": -0.234, "rf": "Teoscar Hern\u00e1ndez", "rfr": -0.199}, "Shohei Ohtani": {"cf": "Trent Grisham", "cfr": -0.061, "rf": "Cody Bellinger", "rfr": -0.856}, "Jarren Duran": {"cf": "Michael Harris II", "cfr": -0.237, "rf": "Ronald Acu\u00f1a Jr.", "rfr": -1.137}};
+const STAR=["Aaron Judge", "Shohei Ohtani"];
+let PRICE=105, BE=100/205; const LG=D.lg;
+const beOf=o=>o>0?100/(o+100):-o/(-o+100);
+function flags(p){const w=WX[p.park],x=p.form.xtb;
+  const F=[['BAT',x>=.436?'g':x<=.335?'r':'n',`2025 xTB/PA ${f3(x)} (top fifth ≥ .436, bottom third ≤ .335)`],
+   ['PA',p.slot<=2?'g':p.slot>=7?'r':'n',`batting #${p.slot}: ${p.slot<=2?'most plate appearances':p.slot>=7?'fewest plate appearances':'average plate appearances'}`],
+   ['PARK',p.pf.all>=1.03?'g':p.pf.all<=.97?'r':'n',`${p.park} plays ${p.pf.all.toFixed(2)}x for 2+ bases`],
+   ['AIR',!w||w.roof.startsWith('likely closed')?'n':w.at>=5?'g':w.at<=-5?'r':'n',w&&w.roof.startsWith('likely closed')?'roof likely closed':`${w.at>=0?'+':''}${w.at.toFixed(0)}°F vs park normal`]];
+  const S=[];const q=PEN[p.opp],d=p.pen.xtb-p.pen.lg;
+  if(d>=.02)S.push(['SOFT PEN','g']);if(d<=-.015)S.push(['TOUGH PEN','r']);if(q.flag)S.push(['FATIGUED PEN','g']);
+  const l=p.form.last15,r=l.filter(t=>t>=2).length/l.length;if(r>=.6)S.push(['HOT 15G','g']);if(r<=.2)S.push(['COLD 15G','r']);
+  if(p.sp.xtb_side<=.30)S.push(['ACE','r']);
+  {const q=DIR[p.name];if(q.rank<=40&&Math.abs(q.fit)>=.003)S.push([q.fit>0?`PARK SUITS HIS SPRAY (${p.park})`:`PARK FIGHTS HIS SPRAY (${p.park})`,q.fit>0?'g':'r']);const df=DEF[p.name];if(Math.max(df.cfr,df.rfr)>=.7)S.push(['WEAK CF/RF IN HIS GAPS','g']);if(Math.min(df.cfr,df.rfr)<=-1||df.cfr+df.rfr<=-1.2)S.push(['TOP CF/RF DEFENSE','r']);}
+  const zd=p.drivers[0],zok=Math.abs(p.score_pp)>=.5;
+  const zone=zok?{c:p.score_pp>0?'g':'r',v:ZV[p.name],t:`${p.starter.split(' ').pop()} throws ${cellTxt(zd.cell)} ${Math.round(zd.u*100)}% vs league ${Math.round(zd.ul*100)}%: ${p.score_pp>0?'his damage zone':zd.post<0?'his cold zone':'a zone he can hurt, so he gets less of it'} (${sg(p.score_pp)}pp)`}:null;
+  return {F,S,zone,reds:F.filter(f=>f[1]==='r').length,greens:F.filter(f=>f[1]==='g').length}}
+const verdict=p=>{const f=flags(p);return p.p_logit>=BE+.03&&!f.reds?['TARGET','t']:p.p_logit>=BE?['LEAN','l']:['PASS','x']};
+const f3=x=>x==null||isNaN(x)?'–':x.toFixed(3).replace(/^0/,'').replace(/^-0/,'-');
+const pct=x=>(x*100).toFixed(1)+'%';
+const sg=x=>(x>=0?'+':'')+x.toFixed(1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const odds=p=>p>=.5?'-'+Math.round(100*p/(1-p)):'+'+Math.round(100*(1-p)/p);
+const tone=x=>x>0.004?'up':x<-0.004?'dn':'nu';
+const CL={hard:'hard stuff',brk:'breaking balls',off:'offspeed'};
+const VZ={hi:'up',md:'middle-height',lo:'down'},HZ={in:'in',md:'over the middle',aw:'away'};
+const cellTxt=c=>{const [k,z]=c.split(':');const [v,h]=z.split('-');return `${CL[k]} ${VZ[v]} ${h==='md'?'over the middle':'and '+HZ[h]}`};
+const cells=['hi-in','hi-md','hi-aw','md-in','md-md','md-aw','lo-in','lo-md','lo-aw'];
+function heat(v,max){const a=Math.min(1,Math.abs(v)/max);const c=v>=0?'var(--up)':'var(--dn)';return `background:color-mix(in srgb,${c} ${Math.round(a*70)}%,var(--tint))`}
+function zoneH(p){const m=Math.max(.06,...cells.map(c=>Math.abs(p.grid[c].h_post)));
+  return cells.map(c=>{const g=p.grid[c];return `<div style="${heat(g.h_post,m)}" title="raw ${f3(g.h_raw)} xTB/PA on ${g.h_n} PA"><b>${sg(g.h_post*100)}</b><small>${g.h_n} PA</small></div>`}).join('')}
+function zoneP(p){const m=Math.max(.05,...cells.map(c=>Math.abs(p.grid[c].p_share-p.grid[c].lg_share)));
+  return cells.map(c=>{const g=p.grid[c],d=g.p_share-g.lg_share;return `<div style="${heat(d,m).replace(/var\(--up\)/,'var(--red)').replace(/var\(--dn\)/,'var(--mute)')}"><b>${Math.round(g.p_share*100)}%</b><small>lg ${Math.round(g.lg_share*100)}</small></div>`}).join('')}
+function drivers(p){
+  const pl=p.platoon, vs=pl[p.throws], ot=pl[p.throws==='R'?'L':'R'];
+  const rows=[
+   ['Heat map',`vs ${esc(p.starter.split(' ').pop())}'s locations`,p.score_pp/100,sg(p.score_pp)+' pp','not in model'],
+   ['Starter',`${p.throws}HP allowed ${f3(p.sp.xtb_side)} xTB/PA to ${p.stand}HB (${p.sp.pa_side} PA, lg ${f3(LG)})`,p.sp.xtb_side-LG,(p.sp.xtb_side>=LG?'+':'')+f3(p.sp.xtb_side-LG)],
+   ['Platoon',`${f3(vs.xtb)} vs ${p.throws}HP, ${f3(ot.xtb)} vs ${p.throws==='R'?'L':'R'}HP (2024-25)`,vs.xtb-ot.xtb,(vs.xtb>=ot.xtb?'+':'')+f3(vs.xtb-ot.xtb)],
+   ['Park',`${esc(p.park)} ${p.pf.all.toFixed(2)} overall; ${p.pf.pull_name} hard flies ${p.pf.pull.toFixed(2)}`,(p.pf.all-1)/10,p.pf.all.toFixed(2)+'x','candidate'],
+   ['Direction',`pulls ${Math.round(DIR[p.name].pab*100)}% of balls in play in the air (lg 17%), #${DIR[p.name].rank} for direction value; ${esc(p.park)} fit ${DIR[p.name].fit>=0?'+':''}${(DIR[p.name].fit*100).toFixed(1)}pp`,DIR[p.name].fit,(DIR[p.name].fit>=0?'+':'')+(DIR[p.name].fit*100).toFixed(1)+' pp','context'],
+   ['Defense',`CF ${esc(DEF[p.name].cf)} ${DEF[p.name].cfr>=0?'+':''}${DEF[p.name].cfr.toFixed(1)}, RF ${esc(DEF[p.name].rf)} ${DEF[p.name].rfr>=0?'+':''}${DEF[p.name].rfr.toFixed(1)} extra 2+ base hits per 100 balls (+ = weak)`,(DEF[p.name].cfr+DEF[p.name].rfr)/100,((DEF[p.name].cfr+DEF[p.name].rfr)>=0?'+':'')+(DEF[p.name].cfr+DEF[p.name].rfr).toFixed(1),'context'],
+   ['Bullpen',`${esc(p.opp)} relievers last 30 days ${f3(p.pen.xtb)} xTB/PA (lg ${f3(p.pen.lg)})`,p.pen.xtb-p.pen.lg,(p.pen.xtb>=p.pen.lg?'+':'')+f3(p.pen.xtb-p.pen.lg),PEN[p.opp].flag?'fatigued':'']];
+  return rows.map(r=>`<li><span>${r[0]}</span><span class="n">${r[1]}${r[4]?`<span class="tag${r[4]==='fatigued'?' fat':''}">${r[4]}</span>`:''}</span><span class="v ${tone(r[2])}">${r[3]}</span></li>`).join('')}
+function bvp(p){const b=p.bvp,last=p.starter.split(' ').pop();
+  if(!b.pa) return `<div class="lbl">vs ${esc(p.starter)} <small>history</small></div><div class="empty">No meetings since 2022. First look at ${esc(last)}.</div>`;
+  const size=b.pa<10?'Tiny sample':b.pa<25?'Small sample':'Some sample';
+  return `<div class="lbl">vs ${esc(p.starter)} <small>since 2022</small></div>
+  <div class="big"><div><b>${b.pa}</b><span>PA</span></div><div><b>${b.hits}</b><span>hits</span></div><div><b>${b.tb}</b><span>TB</span></div><div><b>${f3(b.xslg)}</b><span>xSLG</span></div></div>
+  <div class="cap">${b.hr} HR, ${b.k} K, ${b.bb} BB</div>
+  <div class="warn"><b>${size} (${b.pa} PA).</b> History only: batter-vs-pitcher tested as noise, so it doesn't move the number.</div>
+  <div class="scroll"><table><thead><tr><th>Game</th><th>PA</th><th>H</th><th>TB</th><th>K</th></tr></thead><tbody>${b.games.map(g=>`<tr><td>${new Date(g.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</td><td>${g.pa}</td><td>${g.hits}</td><td>${g.tb}</td><td>${g.k}</td></tr>`).join('')}</tbody></table></div>`}
+function pen(p){const q=PEN[p.opp],ds=['3d ago','2d ago','yest.'];
+  return `<div class="pen${q.flag?' on':''}"><div class="lbl">${esc(p.opp)} bullpen ${q.flag?'<span class="flag">Fatigued bullpen</span>':'<small>rested</small>'}</div>
+  <div class="cap">${q.p3} relief pitches in the last 3 days (${Math.round(q.pctl*100)}th percentile of 2025 team-days), ${q.y} yesterday.${q.nout?` ${q.nout} of the top 4 arms likely down.`:''}</div>
+  <div class="scroll"><table><thead><tr><th>Top arms</th>${ds.map(d=>`<th>${d}</th>`).join('')}<th></th></tr></thead><tbody>${q.arms.map(a=>`<tr><td>${esc(a.name)}</td>${a.d.map(n=>`<td>${n||'·'}</td>`).join('')}<td class="${a.out?'dn':'nu'}">${a.out?'likely out':'ok'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="cap">Pitches thrown. Label only: fatigue tested as no help to picks (PR 8), so it doesn't move the number.</div></div>`}
+function wx(p){const w=WX[p.park];if(!w)return '';const wind=w.call==='calm'?'calm':`${w.w} mph ${w.call==='out'?'blowing out':w.call==='in'?'blowing in':'cross'}`;
+  const warm=w.roof.startsWith('likely closed')?'nu':w.at>3?'up':w.at<-3?'dn':'nu';
+  return `<div class="wx"><div class="lbl">Weather at ${esc(p.park)} <small>7 PM local</small></div>
+  <div class="wxrow"><div><b>${Math.round(w.t)}°</b><span class="${warm}">${w.at>=0?'+':''}${w.at.toFixed(0)}° vs normal</span></div><div><b>${esc(wind)}</b><span>wind</span></div><div><b>${w.h}%</b><span>humidity</span></div><div><b>${esc(w.roof)}</b><span>roof</span></div></div></div>`}
+function flagHtml(p){const f=flags(p);
+  return `<div class="flags" aria-label="flags">${f.F.map(x=>`<span class="fl ${x[1]}" title="${esc(x[2])}">${x[0]}</span>`).join('')}<span class="fsum">${f.greens}/4 green${f.reds?` · ${f.reds} red`:''}</span></div>
+  <div class="fwhy">${f.F.filter(x=>x[1]!=='n').map(x=>`<span class="${x[1]==='g'?'up':'dn'}">${x[0]}</span> ${esc(x[2])}`).join(' · ')}</div>
+  ${f.zone?`<div class="zrow"><span class="chip ${f.zone.c}">${f.zone.c==='g'?'GOOD':'BAD'} ZONE MATCHUP${f.zone.v?' · validated':''}</span> ${esc(f.zone.t)}</div>`:''}
+  ${f.S.length?`<div class="chips">${f.S.map(c=>`<span class="chip ${c[1]}">${c[0]}</span>`).join('')}<span class="nu">not in the number</span></div>`:''}`}
+function card(p,i){
+  const v=verdict(p), star=STAR.includes(p.name);
+  const e=p.p_logit-BE, mx=Math.max(...p.form.last15,4);
+  const r=p.result, win=r.tb>=2;
+  const top=p.drivers[0];
+  return `<article class="pick" id="p${i}">
+  <section class="who">
+    <div class="pills"><span class="vd ${v[1]}">${v[0]}</span><span class="tier">${star?'STAR':'REG'}</span></div><h3>${esc(p.name)}</h3>
+    <div class="sub">${esc(p.team)} ${p.park===p.team?'vs':'@'} ${esc(p.opp)} · bats ${p.stand} · batting #${p.slot} · vs ${esc(p.starter)} (${p.throws}HP)</div>
+    ${flagHtml(p)}
+    <div class="prob"><b>${pct(p.p_logit)}</b><em>${sg(e*100)} pp edge</em></div>
+    <div class="meter" aria-label="model probability vs break-even"><i style="width:${p.p_logit*100}%"></i><s style="left:${BE*100}%"></s></div>
+    <div class="mrow"><span>fair ${odds(p.p_logit)}</span><span>break-even at ${PRICE>0?'+':''}${PRICE}: ${pct(BE)}</span></div>
+    <div class="cap">Uncertainty: at 50-55% the holdout actually hit 47.8% (95% CI 42.8-52.9), so read this as roughly ${pct(p.p_logit-.03)} ± 5pp.</div>
+    <dl class="kv">
+      <dt>Base model (unfitted)</dt><dd>${pct(p.p_mbase)}</dd>
+      <dt>Season form, xTB/PA</dt><dd>${f3(p.form.xtb)} <span class="nu">(lg ${f3(LG)})</span></dd>
+      <dt>Games with 2+ TB</dt><dd>${Math.round(p.form.r2*p.form.g)} of ${p.form.g} (${Math.round(p.form.r2*100)}%)</dd>
+    </dl>
+    <div class="cap">Last 15 games, total bases</div>
+    <div class="spark">${p.form.last15.map(t=>`<i class="${t>=2?'h':''}" style="height:${Math.max(6,t/mx*100)}%" title="${t} TB"></i>`).join('')}</div>
+    <div class="res ${win?'w':'l'}">${win?'Cashed':'Missed'}: ${r.tb} TB in ${r.pa} PA <span>(${r.line.join(', ')})</span></div>
+  </section>
+  <section>
+    <div class="lbl">Why the number <small>edge vs average, pp or xTB/PA</small></div>
+    <ul class="drv">${drivers(p)}</ul>
+    <div class="lbl">Zone matchup <small>biggest swing: ${cellTxt(top.cell)}</small></div>
+    <div class="maps">
+      <div><div class="zone">${zoneH(p)}</div><div class="axis"><span>in</span><span>away</span></div><div class="cap">${esc(p.name.split(' ').pop())} vs RHP: xTB/PA vs his norm, x100, shrunk</div></div>
+      <div><div class="zone">${zoneP(p)}</div><div class="axis"><span>in</span><span>away</span></div><div class="cap">${esc(p.starter.split(' ').pop())}'s pitch share to ${p.stand}HB by zone, vs league</div></div>
+    </div>
+  </section>
+  <section class="mx bvp">${bvp(p)}${pen(p)}${wx(p)}</section>
+  </article>`}
+const P=D.picks;
+function render(){
+const nT=P.filter(p=>verdict(p)[0]==='TARGET').length;
+const nL=P.filter(p=>verdict(p)[0]==='LEAN').length;
+document.getElementById('cnt').textContent=`${nT} targets, ${nL} leans${P.length-nT-nL?`, ${P.length-nT-nL} pass`:''} · sorted by edge`;
+P.sort((a,b)=>b.p_logit-a.p_logit);
+document.getElementById('picks').innerHTML=P.map(card).join('');
+const avg=P.reduce((s,p)=>s+p.p_logit,0)/P.length;
+const games=new Set(P.map(p=>p.park+p.team+p.opp)).size;
+const res=P.filter(p=>p.result.tb>=2).length;
+document.getElementById('slate').innerHTML=[[P.filter(p=>verdict(p)[0]==='TARGET').length,'targets (3pp+ over price)'],[pct(avg),'average model prob'],[(PRICE>0?'+':'')+PRICE,'price (BE '+pct(BE)+')'],[games,'games on the card'],[P.filter(p=>p.bvp.pa>0).length+' of '+P.length,'have any matchup history'],[P.filter(p=>PEN[p.opp].flag).length,'facing a fatigued bullpen']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')+`<div class="res-s"><b id="rs">–</b><span>result (toggle)</span></div>`;
+const box=document.getElementById('showres');
+const set=()=>{document.body.classList.toggle('show',box.checked);document.getElementById('rs').textContent=box.checked?`${res} of ${P.length} cashed`:'hidden'};
+set();}
+document.getElementById('showres').addEventListener('change',()=>render());
+const pr=document.getElementById('price');pr.addEventListener('change',()=>{const o=parseInt(pr.value,10);if(!isNaN(o)&&Math.abs(o)>=100){PRICE=o;BE=beOf(o);render()}else pr.value=PRICE});
+render();
+}
+</script>
+</body>
+</html>
